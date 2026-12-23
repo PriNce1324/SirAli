@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /disclosure.html
 
-Sitemap: https://example.com/sitemap.xml
+Sitemap: https://zoncompare.siraliraza008.workers.dev/sitemap.xml
