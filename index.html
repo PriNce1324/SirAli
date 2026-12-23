@@ -1,74 +1,249 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sir Ali Media Hub</title>
-  <style>
-    body { font-family: sans-serif; margin: 0; background: #f4f4f4; }
-    header { background: #2c3e50; color: white; padding: 20px; text-align: center; }
-    nav { background: #34495e; padding: 10px; text-align: center; }
-    nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: bold; }
-    section { padding: 30px; background: white; margin: 20px auto; width: 90%; max-width: 1000px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-    h2 { color: #2c3e50; }
-    .tool-grid, .store-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-    .card { background: #ecf0f1; padding: 15px; border-radius: 8px; text-align: center; }
-    footer { background: #2c3e50; color: white; text-align: center; padding: 10px; margin-top: 40px; }
-  </style>
+  <title>Sir Ali Media Hub — Honest Amazon Product Reviews</title>
+  <meta name="description" content="Independent Amazon product reviews and buying guides from Lahore. We research, compare and shortlist products worth your money — updated December 2026." />
+  <link rel="canonical" href="https://example.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Sir Ali Media Hub — Honest Amazon Product Reviews" />
+  <meta property="og:description" content="Independent Amazon product reviews and buying guides. No paid placements, ever." />
+  <meta property="og:image" content="https://example.com/assets/img/hero.jpg" />
+  <meta name="theme-color" content="#22303f" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>★</text></svg>" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Sir Ali Media Hub",
+    "url": "https://example.com/",
+    "publisher": { "@id": "https://example.com/#business" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": "https://example.com/#business",
+    "name": "Sir Ali Media Hub",
+    "description": "Independent product review website and digital media service based in Lahore, Pakistan.",
+    "url": "https://example.com/",
+    "image": "https://example.com/assets/img/hero.jpg",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Gulberg III",
+      "addressLocality": "Lahore",
+      "addressRegion": "Punjab",
+      "addressCountry": "PK"
+    },
+    "geo": { "@type": "GeoCoordinates", "latitude": 31.5163, "longitude": 74.3454 },
+    "areaServed": { "@type": "City", "name": "Lahore" }
+  }
+  </script>
 </head>
 <body>
-  <header>
-    <h1>Sir Ali Media Hub</h1>
-    <p>Webstore | Blog | Tools | Reviews</p>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="logo" href="index.html">Sir Ali <span>Media Hub</span></a>
+      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="site-nav" id="site-nav">
+        <a href="index.html" class="active">Home</a>
+        <a href="reviews/index.html">Reviews</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a class="btn btn-small" href="https://www.amazon.com/s?k=deals&amp;tag=topreview0a3e-20" rel="sponsored nofollow noopener" target="_blank">Shop on Amazon</a>
+      </nav>
+    </div>
   </header>
 
-  <nav>
-    <a href="#store">Store</a>
-    <a href="#blog">Blog</a>
-    <a href="#tools">Tools</a>
-    <a href="#reviews">Reviews</a>
-  </nav>
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="badge">Based in Lahore · Updated December 2026</span>
+          <h1>Honest Amazon product reviews — no paid placements</h1>
+          <p>We research, compare and shortlist the products actually worth your money, then send you straight to Amazon. We may earn a commission — it never changes your price.</p>
+          <div class="btn-row">
+            <a class="btn" href="reviews/index.html">Browse all reviews</a>
+            <a class="btn btn-ghost" href="#visit">Visit our office</a>
+          </div>
+          <ul class="hero-stats">
+            <li><strong>100%</strong> independent editorial</li>
+            <li><strong>0</strong> paid placements</li>
+            <li><strong>Weekly</strong> price &amp; stock checks</li>
+          </ul>
+        </div>
+        <div class="hero-media">
+          <img src="assets/img/hero.jpg" alt="Illustration of a laptop showing product review cards with star ratings" width="640" height="400" />
+        </div>
+      </div>
+    </section>
 
-  <section id="store">
-    <h2>Webstore</h2>
-    <div class="store-grid">
-      <div class="card">Ebook: How to Earn Online</div>
-      <div class="card">Canva Pro Account (Affiliate)</div>
-      <div class="card">SEO Toolkit</div>
+    <div class="trust">
+      <strong>Transparency first:</strong> when you buy through our links we may earn an Amazon Associates commission at no extra cost to you. We are never paid to rank a product higher.
     </div>
-  </section>
 
-  <section id="blog">
-    <h2>Latest Blog Posts</h2>
-    <ul>
-      <li>How to Start Affiliate Marketing in Pakistan</li>
-      <li>Top Free Tools for Content Creators</li>
-      <li>Benefits of Blogging in Urdu</li>
-    </ul>
-  </section>
+    <!-- Featured reviews -->
+    <section class="section" id="reviews">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Latest reviews</p>
+          <h2>Featured buying guides</h2>
+          <p>Every guide compares real contenders on specs, value and long-term reliability — then names one clear winner.</p>
+        </div>
 
-  <section id="tools">
-    <h2>Online Tools</h2>
-    <div class="tool-grid">
-      <div class="card">Image Generator (AI)</div>
-      <div class="card">Text to Video</div>
-      <div class="card">Meme Creator</div>
-      <div class="card">Word Counter</div>
+        <div class="card-grid">
+          <article class="card">
+            <img class="card-img" src="assets/img/review-earbuds.jpg" alt="White true wireless earbuds in an open charging case" width="560" height="350" />
+            <div class="card-body">
+              <h3><a href="reviews/best-wireless-earbuds.html">5 Best Wireless Earbuds Under $50 (2026)</a></h3>
+              <p>We tested noise-cancelling budget earbuds for commute, calls and workouts. One pair punches far above its price.</p>
+              <div class="card-meta">
+                <span class="stars" aria-label="Our rating 4.6 out of 5">★★★★★<span class="num">4.6</span></span>
+                <span>8 min read</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <img class="card-img" src="assets/img/review-laptop.jpg" alt="Slim silver laptop open on a wooden desk" width="560" height="350" />
+            <div class="card-body">
+              <h3><a href="reviews/best-budget-laptops.html">Best Budget Laptops for Students (2026)</a></h3>
+              <p>Three sub-$600 laptops that survive a full college day: battery, keyboard and upgradeability compared.</p>
+              <div class="card-meta">
+                <span class="stars" aria-label="Our rating 4.4 out of 5">★★★★★<span class="num">4.4</span></span>
+                <span>10 min read</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <img class="card-img" src="assets/img/review-airfryer.jpg" alt="Black air fryer with a basket of golden fries on a kitchen counter" width="560" height="350" />
+            <div class="card-body">
+              <h3><a href="reviews/best-air-fryers.html">Best Air Fryers for Small Kitchens</a></h3>
+              <p>Counter space is precious. These compact air fryers cook fast, clean easy and fit under a standard cabinet.</p>
+              <div class="card-meta">
+                <span class="stars" aria-label="Our rating 4.5 out of 5">★★★★★<span class="num">4.5</span></span>
+                <span>7 min read</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="btn-row" style="justify-content:center;">
+          <a class="btn btn-outline" href="reviews/index.html">See all reviews →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Our process</p>
+          <h2>How we pick winners</h2>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <h3>Shortlist</h3>
+            <p>We scan bestseller lists, expert tests and user complaints to find the 8–12 products actually worth testing in a category.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <h3>Compare</h3>
+            <p>Specs, price history, warranty terms and real-world reviews go into a side-by-side scorecard. Marketing claims get cut.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <h3>Verdict</h3>
+            <p>One clear top pick per category, honest runner-ups, and a straight answer on who should skip it. Updated monthly.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map / business -->
+    <section class="section" id="visit" style="padding-top:10px;">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Find us</p>
+          <h2>Visit Sir Ali Media Hub in Lahore</h2>
+          <p>A real team, a real address. Reach us for partnerships, corrections or review requests.</p>
+        </div>
+        <div class="biz-grid">
+          <div class="map-wrap">
+            <iframe
+              src="https://www.google.com/maps?q=Gulberg%20III,%20Lahore,%20Punjab,%20Pakistan&output=embed"
+              title="Map showing Sir Ali Media Hub location in Gulberg III, Lahore"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen></iframe>
+          </div>
+          <div class="biz-card">
+            <h3>Sir Ali Media Hub</h3>
+            <p class="tagline">Product reviews · Digital media · Affiliate publishing</p>
+            <ul class="biz-list">
+              <li><span class="ico">📍</span><div><strong>Address</strong>Gulberg III, Lahore, Punjab, Pakistan</div></li>
+              <li><span class="ico">🕐</span><div><strong>Hours</strong>Mon – Sat · 10:00 – 19:00 (PKT)</div></li>
+              <li><span class="ico">✉️</span><div><strong>Email</strong>hello@example.com</div></li>
+            </ul>
+            <div class="btn-row">
+              <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Gulberg+III,+Lahore,+Pakistan" rel="noopener" target="_blank">Get directions</a>
+              <a class="btn btn-outline" href="contact.html">Contact us</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="cta-band">
+          <h2>Not sure what to buy?</h2>
+          <p>Start with our current top picks — researched, compared and updated for December 2026 prices.</p>
+          <div class="btn-row">
+            <a class="btn" href="reviews/index.html">See top picks</a>
+            <a class="btn btn-ghost" href="https://www.amazon.com/gp/bestsellers?tag=topreview0a3e-20" rel="sponsored nofollow noopener" target="_blank">Amazon bestsellers</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="logo" href="index.html" style="text-decoration:none;display:inline-block;margin-bottom:12px;">Sir Ali <span>Media Hub</span></a>
+        <p>Independent Amazon product reviews and buying guides from Lahore, Pakistan. We only recommend products we'd buy ourselves.</p>
+      </div>
+      <div>
+        <h4>Reviews</h4>
+        <a href="reviews/best-wireless-earbuds.html">Wireless earbuds</a>
+        <a href="reviews/best-budget-laptops.html">Budget laptops</a>
+        <a href="reviews/best-air-fryers.html">Air fryers</a>
+        <a href="reviews/index.html">All reviews</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="about.html">About us</a>
+        <a href="contact.html">Contact</a>
+        <a href="disclosure.html">Affiliate disclosure</a>
+      </div>
     </div>
-  </section>
-
-  <section id="reviews">
-    <h2>Product & Tool Reviews</h2>
-    <ul>
-      <li>Canva vs Photoshop: Which is better for Teachers?</li>
-      <li>Daraz Affiliate Program - Full Review</li>
-      <li>Best AI Image Tools in 2025</li>
-    </ul>
-  </section>
-
-  <footer>
-    <p>&copy; 2025 Sir Ali Media Hub. All rights reserved.</p>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© <span id="year">2026</span> Sir Ali Media Hub. All rights reserved.</p>
+        <p>As an Amazon Associate we earn from qualifying purchases. Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>
+      </div>
+    </div>
   </footer>
+
+  <script src="assets/js/main.js"></script>
 </body>
 </html>
