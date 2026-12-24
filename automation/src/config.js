@@ -54,6 +54,12 @@ export function loadConfig(overrides = {}) {
       expectedSellerId: env.GUMROAD_SELLER_ID || base.gumroad.expectedSellerId || '',
       verifyWithApi: String(env.GUMROAD_VERIFY_API || base.gumroad.verifyWithApi).toLowerCase() === 'true'
     },
+    amazonPaaPi: {
+      accessKey: env.AMAZON_PAAPI_ACCESS_KEY || '',
+      secretKey: env.AMAZON_PAAPI_SECRET_KEY || '',
+      partnerTag: env.AMAZON_AFFILIATE_TAG || base.amazonAssociateTag || 'topreview0a3e-20',
+      marketplace: env.AMAZON_MARKETPLACE || 'www.amazon.com'
+    },
     mail: {
       provider: (env.MAIL_PROVIDER || 'outbox').toLowerCase(),
       fromEmail: env.FROM_EMAIL || 'ZonCompare <noreply@zoncompare.siraliraza008.workers.dev>',
@@ -100,6 +106,7 @@ export function getSafePublicConfig(cfg) {
       configured: cfg.mail.provider === 'outbox' || Boolean(cfg.mail.resendApiKey || cfg.mail.brevoApiKey || cfg.mail.smtpHost)
     },
     hasGoogleSheetWebhook: Boolean(cfg.sheetsWebhookUrl),
+    amazonPaaPiConfigured: Boolean(cfg.amazonPaaPi && cfg.amazonPaaPi.accessKey && cfg.amazonPaaPi.secretKey),
     compliance: cfg.compliance,
     productRules: cfg.productRules,
     emailSequence: cfg.emailSequence

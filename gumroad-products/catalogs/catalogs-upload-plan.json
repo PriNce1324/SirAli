@@ -1,0 +1,90 @@
+{
+  "generatedAt": "2026-12-24T10:18:57.457Z",
+  "shopUrl": "https://siraliraza.gumroad.com/",
+  "catalogs": [
+    {
+      "id": "all-20-amazon-finds",
+      "title": "ZonCompare — Complete 20-Product Amazon Finds & Exact-Price Directory (2026)",
+      "permalink": "zoncompare-all-20-amazon-finds",
+      "priceCents": 200,
+      "customizablePrice": true,
+      "suggestedPriceCents": 200,
+      "gumroadDescription": "<p>Get our complete 2026 ZonCompare Buyer Directory covering <strong>20 verified Amazon finds</strong> across Audio, Work &amp; Tech, Home &amp; Kitchen, Beauty, Tools, Outdoor, Games, and Fitness.</p><p>Every item includes buying checks, exact Amazon ASIN, and a direct 1-click deep link to check today's live Amazon price &amp; availability on ZonCompare (<a href=\"https://zoncompare.siraliraza008.workers.dev/products/index.html\">https://zoncompare.siraliraza008.workers.dev/products/index.html</a>). <em>As an Amazon Associate we earn from qualifying purchases — you pay no extra fee.</em></p>",
+      "customSummary": "20 verified Amazon finds with buying checks and 1-click live Amazon price lookup links.",
+      "tags": [
+        "amazon-finds",
+        "buying-guide",
+        "gear-checklist",
+        "zoncompare"
+      ],
+      "productCount": 20,
+      "zipPath": "/home/user/SirAli/gumroad-products/catalogs/all-20-amazon-finds.zip",
+      "zipRelPath": "gumroad-products/catalogs/all-20-amazon-finds.zip",
+      "zipBytes": 7848,
+      "redirectUrl": "https://zoncompare.siraliraza008.workers.dev/products/index.html"
+    },
+    {
+      "id": "audio-work-tech-catalog",
+      "title": "ZonCompare — Audio, Laptop & Home Office Gear Directory (9 Products)",
+      "permalink": "zoncompare-audio-tech-catalog",
+      "priceCents": 100,
+      "customizablePrice": true,
+      "suggestedPriceCents": 200,
+      "gumroadDescription": "<p>Companion buying directory for headphones, speakers, laptops, mice, smart speakers, and Wi-Fi 7 mesh systems (9 verified Amazon listings with ASINs, buying notes, and direct live-price lookup on ZonCompare). <em>As an Amazon Associate we earn from qualifying purchases.</em></p>",
+      "customSummary": "9 verified audio, laptop, mouse & Wi-Fi finds with live Amazon price lookup links.",
+      "tags": [
+        "headphones",
+        "laptop",
+        "home-office",
+        "gear-checklist"
+      ],
+      "productCount": 9,
+      "zipPath": "/home/user/SirAli/gumroad-products/catalogs/audio-work-tech-catalog.zip",
+      "zipRelPath": "gumroad-products/catalogs/audio-work-tech-catalog.zip",
+      "zipBytes": 4945,
+      "redirectUrl": "https://zoncompare.siraliraza008.workers.dev/products/index.html"
+    },
+    {
+      "id": "home-everyday-catalog",
+      "title": "ZonCompare — Home, Kitchen, Care & Everyday Essentials Directory (5 Products)",
+      "permalink": "zoncompare-home-everyday-catalog",
+      "priceCents": 100,
+      "customizablePrice": true,
+      "suggestedPriceCents": 200,
+      "gumroadDescription": "<p>5 verified everyday home, kitchen, personal care, DIY tools, outdoor, and family game finds with exact buying checks and 1-click live Amazon price lookup via ZonCompare. <em>As an Amazon Associate we earn from qualifying purchases.</em></p>",
+      "customSummary": "Everyday home, kitchen, care, DIY, outdoor & game finds with live Amazon lookup.",
+      "tags": [
+        "home-essentials",
+        "kitchen",
+        "diy-tools",
+        "buying-guide"
+      ],
+      "productCount": 5,
+      "zipPath": "/home/user/SirAli/gumroad-products/catalogs/home-everyday-catalog.zip",
+      "zipRelPath": "gumroad-products/catalogs/home-everyday-catalog.zip",
+      "zipBytes": 3888,
+      "redirectUrl": "https://zoncompare.siraliraza008.workers.dev/products/index.html"
+    },
+    {
+      "id": "fitness-wellness-catalog",
+      "title": "ZonCompare — Home Fitness & Wellness Gear Directory (6 Products)",
+      "permalink": "zoncompare-fitness-wellness-catalog",
+      "priceCents": 100,
+      "customizablePrice": true,
+      "suggestedPriceCents": 200,
+      "gumroadDescription": "<p>6 verified home fitness finds (resistance bands, dumbbells, adjustable bench, weighted vest, and wearable weights) with safety checks and 1-click live Amazon price lookup on ZonCompare. <em>As an Amazon Associate we earn from qualifying purchases.</em></p>",
+      "customSummary": "6 home fitness & wellness finds with safety checks and live Amazon price lookup.",
+      "tags": [
+        "home-fitness",
+        "workout-gear",
+        "wellness",
+        "buying-guide"
+      ],
+      "productCount": 6,
+      "zipPath": "/home/user/SirAli/gumroad-products/catalogs/fitness-wellness-catalog.zip",
+      "zipRelPath": "gumroad-products/catalogs/fitness-wellness-catalog.zip",
+      "zipBytes": 3931,
+      "redirectUrl": "https://zoncompare.siraliraza008.workers.dev/products/index.html"
+    }
+  ]
+}

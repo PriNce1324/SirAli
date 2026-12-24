@@ -18,6 +18,8 @@
     "gumroad-sync": "node src/cli.js gumroad-sync",
     "gumroad-receipts": "node src/cli.js gumroad-update-receipts",
     "gumroad-publish": "node src/cli.js gumroad-publish",
-    "build-gumroad-kits": "node src/build-gumroad-kits.js"
+    "build-gumroad-kits": "node src/build-gumroad-kits.js",
+    "build-gumroad-catalogs": "node src/cli.js build-gumroad-catalogs",
+    "gumroad-create-catalogs": "node src/cli.js gumroad-create-catalogs"
   }
 }
