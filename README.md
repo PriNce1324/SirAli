@@ -1,122 +1,100 @@
-# ZonCompare — The Everyday Edit (Google → Amazon affiliate site)
+# ZonCompare — The Everyday Edit (Buying Guides, Gear Kits & Gumroad → Amazon Affiliate Automation)
 
-A fast, SEO-ready companion site for **[ZonCompare](https://zoncompare.siraliraza008.workers.dev/)**
-that turns **Google Search + Google Maps traffic** into **catalog visits and
-Amazon Associates** clicks (tag: `topreview0a3e-20`).
+A fast, SEO-ready static site and zero-dependency **Gumroad → ZonCompare Amazon Affiliate** automation engine (Amazon Associates tag: **`topreview0a3e-20`**) connected to the live ZonCompare catalog (`https://zoncompare.siraliraza008.workers.dev/`) and live Gumroad shop (`https://siraliraza.gumroad.com/`).
 
 ```
-Google Search / Maps (GBP)
-        │
+Gumroad Buyer (siraliraza.gumroad.com)
+        │  (webhook ping + post-purchase redirect + 3-email drip)
         ▼
-┌─────────────────────────────────┐
-│  ZonCompare — The Everyday Edit │  ← this repo (buying guides, schema, map)
-│  buying guides + LocalBusiness  │
-└──────────────┬──────────────────┘
-               ▼
-   ┌───────────┴────────────┐
-   ▼                        ▼
-Catalog (workers.dev)   Amazon (tag: topreview0a3e-20)
-408 finds · 8 categories        ▼
-                          Commission on sale
+┌──────────────────────────────────────┐
+│  ZonCompare — Buyer Gear Kits &      │  ← this repo (static site + Node automation)
+│  Independent Buying Guides           │
+└──────────────────┬───────────────────┘
+                   ▼
+   ┌───────────────┴────────────────┐
+   ▼                                ▼
+Catalog (workers.dev)     Amazon (tag: topreview0a3e-20)
+408 finds · 8 categories  (rel="sponsored nofollow noopener")
+                                   ▼
+                          Qualifying purchases
 ```
 
-## Pages
+## Pages & Key Directories
 
-| File | Purpose |
+| Path | Purpose |
 |---|---|
-| `index.html` | Home: hero, spotlight find, 8 real categories, featured guides, **map + business card** |
-| `guides/index.html` | Buying guides hub — 3 local guides + links to the 2 guides on the main site |
-| `guides/headphones-comparison.html` | Guide: over-ear vs on-ear vs earbuds vs speakers |
-| `guides/laptop-comparison.html` | Guide: Windows vs Chromebook vs MacBook |
-| `guides/fitness-equipment-comparison.html` | Guide: bands vs dumbbells vs kettlebells vs wearables |
+| `index.html` | Home: hero, spotlight find, 8 real categories, featured guides, business overview |
+| `guides/index.html` | Buying guides hub — 3 local type-level guides + links to the live buying room |
+| `guides/headphones-comparison.html` | Guide: over-ear vs on-ear vs earbuds vs portable/smart speakers |
+| `guides/laptop-comparison.html` | Guide: Windows laptop vs Chromebook vs MacBook |
+| `guides/fitness-equipment-comparison.html` | Guide: bands vs dumbbells vs benches vs weighted wearables |
 | `kits/index.html` | **Buyer Gear Kits hub + interactive Gumroad redirect & receipt builder** |
 | `kits/thank-you.html` | **Dynamic post-purchase landing page** for Gumroad buyers |
-| `kits/faceless-youtube-creator.html` | Companion gear kit for Faceless YouTube & creator guides |
-| `kits/ai-workflow-setup.html` | Companion gear kit for AI & remote workflow guides |
-| `kits/home-everyday-starter.html` | Default companion gear kit for general buyers |
-| `assets/data/catalog.json` | Verified ASIN catalog & Gumroad → gear kit mappings (`tag=topreview0a3e-20`) |
-| `automation/` | **Zero-dependency Node.js Gumroad webhook, API v2 client, 3-email drip & live dashboard (`/dashboard`)** |
-| `docs/GUMROAD-AMAZON-AUTOMATION.md` | **Step-by-step Gumroad → Amazon affiliate automation playbook** |
-| `about.html` | Who we are, how we work, editorial standards |
-| `contact.html` | **Contact + embedded Google Map** (NAP consistency) |
-| `disclosure.html` | Affiliate disclosure — mirrors the live site's wording |
-| `sitemap.xml`, `robots.txt` | SEO plumbing |
-| `docs/GOOGLE-BUSINESS-PROFILE.md` | **Step-by-step GBP + Maps setup** |
+| `kits/mapleads-pro-desk.html` | Companion gear kit for **MapLeads Pro** (`/l/mapleadspro`) |
+| `kits/kids-learning-family.html` | Companion gear kit for **Kids Worksheets Pack** (`/l/100-kids-worksheets`) |
+| `kits/faceless-youtube-creator.html` | Companion gear kit for **Faceless YouTube AI Cashflow Playbook** (`/l/youtube-automation`) |
+| `kits/ai-workflow-setup.html` | Companion gear kit for **How to Earn Money with AI** (`/l/earnwithai`) |
+| `kits/home-everyday-starter.html` | Default companion gear kit for general Gumroad buyers |
+| `kits/home-fitness-routine.html` | Companion gear kit for workout plans, habit journals, and wellness guides |
+| `assets/data/catalog.json` | Verified ASIN catalog (18 real products) & Gumroad → gear kit mappings (`tag=topreview0a3e-20`) |
+| `assets/js/gumroad-bridge.js` | Dynamic buyer hub loader (works at any path depth) & tracked Amazon click beacons |
+| `gumroad-products/` | **Ready-to-upload companion digital checklist ZIPs** + copy-paste receipts for `siraliraza.gumroad.com` |
+| `automation/` | **Zero-dependency Node.js Gumroad webhook, API v2 uploader, 3-email drip & `/dashboard`** |
+| `wrangler.jsonc` + `worker.js` | **1-command Cloudflare Workers static deploy** for `zoncompare.siraliraza008.workers.dev` |
+| `.github/workflows/deploy-pages.yml` | **Automatic GitHub Pages deploy** on push to `main` |
+| `404.html`, `sitemap.xml`, `robots.txt` | SEO & clean static error handling |
+| `about.html`, `contact.html`, `disclosure.html` | Editorial standards, working GitHub-issue contact form, affiliate disclosure |
+| `docs/GUMROAD-AMAZON-AUTOMATION.md` | Step-by-step Gumroad → Amazon affiliate automation playbook |
+| `docs/GOOGLE-BUSINESS-PROFILE.md` | Step-by-step Google Business Profile & Maps setup |
 
-All content follows the main site's voice: *independent buying guides, not
-hands-on reviews; no live prices/ratings; confirm the exact listing on Amazon.*
-
-## Run locally
-
-```bash
-python3 -m http.server 8000
-# open http://localhost:8000
-```
-
-## ⚡ Pre-launch checklist
-
-1. **Base URL** — canonical/OG/schema/sitemap currently point at the live
-   address `https://zoncompare.siraliraza008.workers.dev/`. If this site is
-   deployed under its **own domain**, swap the base everywhere:
-   ```bash
-   grep -rl 'https://zoncompare.siraliraza008.workers.dev' . --include='*.html' --include='*.xml' --include='*.txt' \
-     | xargs sed -i 's|https://zoncompare.siraliraza008.workers.dev|https://YOUR-DOMAIN.com|g'
-   ```
-   (Cross-links to `/products/`, `/posts/` and `/guides` should **stay** on the
-   workers.dev address — that's where the catalog and buying room live.)
-2. **Address / phone** — currently `Gulberg III, Lahore`. Put the real street
-   address in `index.html` + `contact.html` (schema + visible card) — keep all
-   copies identical, then add a phone to the schema.
-3. **Contact email** — the main site notes *"a public email address has not
-   been configured yet"*. Add one to `contact.html` (and to `site.config.js` on
-   the main project).
-4. **Contact form** — the demo form doesn't send; wire it to Formspree or
-   Netlify Forms (`action="https://formspree.io/f/xxxx"`).
-5. **GBP link** — after creating the Google Business Profile (see
-   `docs/GOOGLE-BUSINESS-PROFILE.md`), add it as `"sameAs"` in the schema and
-   link it from `about.html`.
-
-## Adding a new guide
-
-1. Copy an existing guide: `cp guides/headphones-comparison.html guides/NEW.html`
-2. Update: title, meta description, canonical, JSON-LD
-   (`BreadcrumbList`, `Article`, `FAQPage`), content, images
-3. Add it to `guides/index.html`, `index.html` (featured), footer links, and
-   `sitemap.xml` (with today's date)
-4. Use **real products** from the catalog — link
-   `https://zoncompare.siraliraza008.workers.dev/products/<ASIN>` for details and
-   `https://www.amazon.com/dp/<ASIN>?tag=topreview0a3e-20` for the paid link
-5. Keep the disclosure note and `rel="sponsored nofollow noopener` on every
-   Amazon link; keep the "not a hands-on review" framing honest
-
-## Deploy (GitHub Pages, free)
+## Run Locally & Test Automation
 
 ```bash
-git add . && git commit -m "zoncompare site" && git push origin arena/06d81f91-sirali
+# 1. Start the full site + Gumroad webhook + live automation dashboard (/dashboard)
+npm --prefix automation start
+
+# 2. Run the automated test suite
+npm --prefix automation test
+
+# 3. Verify live Gumroad products (siraliraza.gumroad.com) with zero API key required
+npm --prefix automation run gumroad-verify-live
 ```
 
-Then: repo **Settings → Pages → Source: `arena/06d81f91-sirali` branch / root**.
+## Deploy This Repo Live
 
-## Compliance (already built in — don't remove)
+### Option A: Cloudflare Workers (restores `/kits/*` on `zoncompare.siraliraza008.workers.dev`)
+Connect `PriNce1324/SirAli` in Cloudflare Workers Builds (deploy command: `npx wrangler deploy`) or run locally with Wrangler authenticated:
 
-- ✅ Disclosure page mirroring the live site's exact wording
-- ✅ `rel="sponsored nofollow"` on all Amazon links (all carry `topreview0a3e-20`)
+```bash
+npx wrangler deploy
+```
+
+### Option B: GitHub Pages (free, automatic)
+Merge the PR to `main`, then in GitHub open **Settings → Pages → Source: GitHub Actions**. The included `.github/workflows/deploy-pages.yml` deploys the static site automatically.
+
+## Upload & Sync on Gumroad (`siraliraza.gumroad.com`)
+
+Ready-to-upload bonus checklist ZIPs for all 4 live products are already built in `gumroad-products/`. To update custom receipt texts, summaries, and upload the companion ZIPs automatically via Gumroad API v2:
+
+1. Create an access token in Gumroad → **Settings → Advanced → Applications**.
+2. Copy `automation/.env.example` to `automation/.env` and set `GUMROAD_ACCESS_TOKEN=...` locally (never share tokens in chat and never commit `automation/.env`).
+3. Run:
+
+```bash
+# Preview changes (dry-run)
+npm --prefix automation run gumroad-publish
+
+# Apply receipt & summary updates + upload companion ZIPs via Gumroad API v2
+npm --prefix automation run gumroad-publish -- --apply --upload-files
+```
+
+See `gumroad-products/README-GUMROAD-UPLOAD.md` for copy-paste descriptions, receipt texts, and manual upload instructions.
+
+## Compliance (Built In — Do Not Remove)
+
+- ✅ Disclosure page mirroring the live site's exact wording (`disclosure.html`)
+- ✅ `rel="sponsored nofollow noopener"` and `tag=topreview0a3e-20` on all Amazon links
+- ✅ Hard runtime guard (`assertNoDirectAmazonAffiliateLinks`) preventing raw Amazon affiliate URLs in emails or Gumroad receipts
 - ✅ Amazon Associates notice in every footer
-- ✅ Honest editorial framing — "not a hands-on review", no invented test results
-- ✅ No displayed prices/ratings/availability (matches main-site policy)
-- ✅ "Check on Amazon" buttons instead of stale price claims
-- ✅ Product-photo disclaimer: confirm model, color, accessories on Amazon;
-  purchases and returns handled by Amazon or the seller
-- ✅ Article + FAQ + LocalBusiness + Breadcrumb schema (no fake AggregateRating)
-- ✅ No fake GBP address, no keyword stuffing — see `docs/GOOGLE-BUSINESS-PROFILE.md`
-
-## Google Business Profile
-
-The GBP **must be created manually in your Google account** (verification
-requires you): follow **`docs/GOOGLE-BUSINESS-PROFILE.md`** step by step.
-Business name: **ZonCompare** (must match the site brand).
-
-## Related repos
-
-- Main catalog/buying room: `github.com/siraliraza008-cmyk/zoncompare`
-  (deploys to `zoncompare.siraliraza008.workers.dev`)
+- ✅ Honest editorial framing — "not a hands-on review", no invented live prices, ratings, or AggregateRating schema
+- ✅ Product-photo disclaimer: confirm exact model, color, and accessories on Amazon; purchases and returns handled by Amazon or the seller

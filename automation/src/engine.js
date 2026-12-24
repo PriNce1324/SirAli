@@ -1,376 +1,596 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
 import {
+  assertNoDirectAmazonAffiliateLinks,
   buildAmazonProductUrl,
   buildBuyerLandingUrl,
-  sanitizePlainText,
-  sanitizeSlug
+  normalizeAsin
 } from './affiliate.js';
 import { renderBuyerEmail } from './email-templates.js';
-import { GumroadClient, verifyGumroadWebhookRequest } from './gumroad.js';
-import { loadCatalog, resolveKitForGumroadSale } from './kits.js';
-import { sendEmail } from './mailer.js';
-import { AutomationStore } from './store.js';
+import {
+  getPublicGumroadProductJson,
+  GumroadClient,
+  parseGumroadPing,
+  verifyGumroadWebhookRequest
+} from './gumroad.js';
+import { resolveKitForGumroadSale } from './kits.js';
+import { Mailer } from './mailer.js';
+import { JsonStore } from './store.js';
 
 export class GumroadAmazonAutomation {
   constructor(config, options = {}) {
     this.config = config;
-    this.catalog = options.catalog || loadCatalog(config.siteRoot);
-    this.store = options.store || new AutomationStore(config.dataDir);
-    this.fetchImpl = options.fetchImpl || globalThis.fetch;
-    this.gumroadClient = options.gumroadClient || new GumroadClient(config.gumroad.accessToken, this.fetchImpl);
+    this.catalog = options.catalog;
+    this.store = new JsonStore(config.dataDir);
+    this.mailer = new Mailer(config, this.store.outboxDir);
+    this.now = options.now || (() => Date.now());
     this.enableBackgroundTimer = options.enableBackgroundTimer !== false;
-    this.timer = null;
+    this._timer = null;
   }
 
   startScheduler(intervalMs = 60_000) {
-    if (!this.enableBackgroundTimer || this.timer) return;
-    this.timer = setInterval(() => {
-      this.runDueEmailQueue().catch(() => {});
+    if (this._timer || !this.enableBackgroundTimer) return;
+    this._timer = setInterval(() => {
+      this.runDueEmailQueue().catch((err) => {
+        this.store.logEvent('scheduler_error', { message: err.message });
+        this.store.save();
+      });
     }, intervalMs);
-    if (typeof this.timer.unref === 'function') this.timer.unref();
+    if (this._timer.unref) this._timer.unref();
   }
 
   stopScheduler() {
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
+    if (this._timer) {
+      clearInterval(this._timer);
+      this._timer = null;
     }
   }
 
-  async mirrorSaleToGoogleSheet(saleRecord) {
-    if (!this.config.sheetsWebhookUrl) return { synced: false };
-    try {
-      const res = await this.fetchImpl(this.config.sheetsWebhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          timestamp: saleRecord.receivedAt,
-          saleId: saleRecord.saleId,
-          buyerName: saleRecord.fullName,
-          buyerEmail: saleRecord.email,
-          productName: saleRecord.productName,
-          kitTitle: saleRecord.kitTitle,
-          redirectUrl: saleRecord.redirectUrl,
-          status: saleRecord.status
-        })
+  buildUnsubscribeToken(email) {
+    const secret = this.config.gumroad.webhookSecret || this.config.gumroad.pingPathSecret || 'zoncompare-local-unsub';
+    return crypto.createHmac('sha256', secret).update(String(email || '').toLowerCase(), 'utf8').digest('hex').slice(0, 24);
+  }
+
+  verifyUnsubscribeToken(email, token) {
+    const expected = this.buildUnsubscribeToken(email);
+    const a = Buffer.from(expected, 'utf8');
+    const b = Buffer.from(String(token || ''), 'utf8');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  }
+
+  buildUnsubscribeUrl(email) {
+    const token = this.buildUnsubscribeToken(email);
+    return `${this.config.publicBaseUrl}/unsubscribe?email=${encodeURIComponent(email)}&token=${encodeURIComponent(token)}`;
+  }
+
+  buildAllKitLinks() {
+    const productsByAsin = new Map((this.catalog?.products || []).map((p) => [p.asin, p]));
+    return (this.catalog?.kits || []).map((kit) => ({
+      kitSlug: kit.slug,
+      title: kit.title,
+      pagePath: kit.pagePath,
+      staticPageUrl: `${this.config.siteBaseUrl}/${kit.pagePath}`,
+      redirectUrl: buildBuyerLandingUrl(this.config.siteBaseUrl, kit.slug, { src: 'gumroad' }),
+      products: (kit.productAsins || [])
+        .map((asin) => productsByAsin.get(asin))
+        .filter(Boolean)
+        .map((p) => ({
+          asin: p.asin,
+          name: p.name,
+          catalogUrl: p.catalogUrl,
+          amazonUrl: buildAmazonProductUrl(p.asin, this.config.amazonAssociateTag, `gr_${kit.slug}`)
+        }))
+    }));
+  }
+
+  buildGumroadUploadPlan() {
+    const productsByAsin = new Map((this.catalog?.products || []).map((p) => [p.asin, p]));
+    const gumroadKitsDir = path.join(this.config.siteRoot, 'gumroad-products');
+    const filesByPrefix = fs.existsSync(gumroadKitsDir) ? fs.readdirSync(gumroadKitsDir) : [];
+
+    return (this.config.productRules || [])
+      .filter((rule) => rule.gumroadUrl)
+      .map((rule) => {
+        const permalink = (rule.match?.permalinks && rule.match.permalinks[0]) || rule.id;
+        const productId = (rule.match?.productIds && rule.match.productIds[0]) || '';
+        const cleanTitle = rule.label.replace(/\s*\([^)]*\)\s*$/, '');
+        const resolved = resolveKitForGumroadSale(
+          { productId, productPermalink: permalink, productName: cleanTitle },
+          this.config,
+          this.catalog
+        );
+        const firstAsin = resolved.kit?.productAsins?.[0] || 'B09HM94VDS';
+        const companionZip = filesByPrefix.find((f) => f.endsWith('.zip') && f.includes(resolved.kit.slug)) || '';
+        const summary = `Includes optional companion gear checklist from ZonCompare (tag: ${this.config.amazonAssociateTag}).`.slice(0, 128);
+        const descriptionCallout = `<p><strong>Companion Gear Checklist:</strong> Pair your download with our independent <a href="${resolved.staticPageUrl}">${resolved.kit.title}</a> on ZonCompare. <em>As an Amazon Associate we earn from qualifying purchases — you pay no extra fee.</em></p>`;
+
+        return {
+          ruleId: rule.id,
+          label: rule.label,
+          title: cleanTitle,
+          gumroadUrl: rule.gumroadUrl,
+          productId,
+          permalink,
+          priceUsd: rule.priceUsd ?? 2,
+          kitSlug: resolved.kit.slug,
+          kitTitle: resolved.kit.title,
+          firstProductAsin: firstAsin,
+          firstProductName: productsByAsin.get(firstAsin)?.name || firstAsin,
+          redirectUrl: resolved.redirectUrl,
+          staticPageUrl: resolved.staticPageUrl,
+          custom_receipt_text: resolved.receiptText.slice(0, 500),
+          custom_view_content_button_text: 'Open Guide',
+          custom_summary: summary,
+          descriptionCallout,
+          companionZip: companionZip ? path.join(gumroadKitsDir, companionZip) : ''
+        };
       });
-      return { synced: res.ok };
-    } catch (err) {
-      this.store.logEvent('sheets_sync_error', { error: err.message });
-      return { synced: false, error: err.message };
-    }
   }
 
-  async handleGumroadWebhook({ rawBody, headers, pathSecret = '' }) {
+  async verifyLiveGumroadProducts(fetchImpl = globalThis.fetch) {
+    const shopUrl = this.config.gumroad.shopUrl || 'https://siraliraza.gumroad.com/';
+    const plan = this.buildGumroadUploadPlan();
+    const results = [];
+
+    for (const item of plan) {
+      try {
+        const live = await getPublicGumroadProductJson(shopUrl, item.permalink, fetchImpl);
+        const idMatches = !item.productId || !live.id || live.id === item.productId;
+        results.push({
+          ok: true,
+          permalink: item.permalink,
+          url: item.gumroadUrl,
+          expectedProductId: item.productId,
+          liveProductId: live.id || '',
+          idMatches,
+          liveName: live.name || '',
+          published: live.is_published !== false,
+          priceFormatted: live.price_formatted || '',
+          isPayWhatYouWant: Boolean(live.is_pay_what_you_want),
+          matchedKit: item.kitTitle,
+          redirectUrl: item.redirectUrl,
+          receiptText: item.custom_receipt_text
+        });
+      } catch (err) {
+        results.push({
+          ok: false,
+          permalink: item.permalink,
+          url: item.gumroadUrl,
+          expectedProductId: item.productId,
+          matchedKit: item.kitTitle,
+          error: err.message
+        });
+      }
+    }
+    return {
+      ok: true,
+      shopUrl,
+      checkedAt: new Date().toISOString(),
+      products: results
+    };
+  }
+
+  simulateGumroadPingPayload({
+    saleId = `TEST_${Date.now()}`,
+    productName = 'MapLeads Pro — Google Maps Lead Extractor',
+    productPermalink = 'mapleadspro',
+    productId = 'ahrcxf',
+    email = 'alex.buyer@example.com',
+    fullName = 'Alex Khan',
+    priceCents = 200,
+    isTest = true
+  } = {}) {
+    return new URLSearchParams({
+      resource_name: 'sale',
+      sale_id: saleId,
+      sale_timestamp: new Date(this.now()).toISOString(),
+      product_id: productId,
+      product_permalink: productPermalink,
+      product_name: productName,
+      email,
+      full_name: fullName,
+      price: String(priceCents),
+      currency: 'usd',
+      refunded: 'false',
+      test: isTest ? 'true' : 'false'
+    }).toString();
+  }
+
+  async handleGumroadWebhook({ rawBody, headers = {}, pathSecret = '' }) {
     const verification = verifyGumroadWebhookRequest({
       rawBody,
       headers,
       pathSecret,
       config: this.config
     });
-
     if (!verification.ok) {
       return { status: verification.status, body: { ok: false, error: verification.error } };
     }
 
     const ping = verification.ping;
 
-    // Optional API v2 verification before enrolling buyer
-    if (this.config.gumroad.verifyWithApi && this.config.gumroad.accessToken && ping.isSale && ping.saleId && !ping.isTest) {
+    // Optional live Gumroad API sale verification if enabled and token configured
+    if (this.config.gumroad.verifyWithApi && this.config.gumroad.accessToken && !ping.isTest && ping.saleId) {
       try {
-        const check = await this.gumroadClient.verifySaleActive(ping.saleId);
-        if (!check.valid || check.refunded || check.chargedBack) {
-          return {
-            status: 200,
-            body: { ok: true, ignored: true, reason: 'Gumroad API sale check indicated invalid/refunded/chargedback sale.' }
-          };
+        const client = new GumroadClient(this.config.gumroad.accessToken);
+        const check = await client.verifySaleActive(ping.saleId);
+        if (!check.valid) {
+          return { status: 403, body: { ok: false, error: 'Sale could not be verified with Gumroad API.' } };
+        }
+        if (check.refunded || check.chargedBack) {
+          ping.refunded = true;
+          ping.isRefund = true;
+          ping.isSale = false;
         }
       } catch (err) {
-        this.store.logEvent('gumroad_api_verify_error', { saleId: ping.saleId, error: err.message });
+        this.store.logEvent('gumroad_api_verify_failed', { saleId: ping.saleId, message: err.message });
       }
     }
 
-    // Handle refunds, disputes, cancellations
-    if (ping.isRefund || ping.isDispute || ping.isCancellation) {
-      const reason = ping.isRefund ? 'refund' : ping.isDispute ? 'dispute' : 'cancellation';
-      const res = ping.saleId
-        ? this.store.markSaleRefunded(ping.saleId, reason)
-        : this.store.suppressBuyerByEmail(ping.email, reason);
-      this.store.logEvent(`gumroad_${reason}`, {
-        saleId: ping.saleId,
-        email: ping.email,
-        cancelledPendingEmails: res.cancelledCount || 0
-      });
+    // Handle dispute_won explicitly — NEVER treat as a new sale!
+    if (ping.isDisputeWon) {
+      const existing = ping.saleId ? this.store.getSaleById(ping.saleId) : null;
+      if (existing) {
+        existing.disputed = false;
+        existing.disputeWonAt = new Date(this.now()).toISOString();
+      }
+      const reactivated = ping.email ? this.store.reactivateBuyerIfEligible(ping.email) : false;
+      this.store.logEvent('gumroad_dispute_won', { saleId: ping.saleId, email: ping.email, reactivated });
       this.store.save();
       return {
         status: 200,
         body: {
           ok: true,
-          event: reason,
+          resource: 'dispute_won',
           saleId: ping.saleId,
-          cancelledPendingEmails: res.cancelledCount || 0
+          reactivated
         }
       };
     }
 
-    // Handle valid sale (or test sale ping)
-    const saleId = ping.saleId || `gr_${crypto.randomBytes(6).toString('hex')}`;
-    if (this.store.findSaleById(saleId)) {
-      return {
-        status: 200,
-        body: { ok: true, duplicate: true, saleId, message: 'Duplicate ping ignored (idempotent).' }
-      };
+    // Handle refund, dispute, or subscription cancellation -> suppress future emails for that sale
+    if (ping.isRefund || ping.isDispute || ping.isCancellation) {
+      return this.handleRefundOrDispute(ping);
     }
 
-    const resolved = resolveKitForGumroadSale({ ...ping, saleId }, this.config, this.catalog);
+    // Ignore pure subscription update events without a new charge
+    if (!ping.isSale) {
+      this.store.logEvent('gumroad_event_ignored', { resource: ping.resourceName, saleId: ping.saleId });
+      this.store.save();
+      return { status: 200, body: { ok: true, ignored: true, resource: ping.resourceName } };
+    }
+
+    // Idempotency: skip duplicate sale_id
+    if (ping.saleId) {
+      const existingSale = this.store.getSaleById(ping.saleId);
+      if (existingSale) {
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            duplicate: true,
+            saleId: ping.saleId,
+            kitSlug: existingSale.kitSlug,
+            redirectUrl: existingSale.redirectUrl
+          }
+        };
+      }
+    }
+
+    const resolved = resolveKitForGumroadSale(ping, this.config, this.catalog);
+    const landingUrl = buildBuyerLandingUrl(this.config.siteBaseUrl, resolved.kit.slug, {
+      product: ping.productPermalink || ping.productId,
+      name: ping.fullName,
+      saleId: ping.saleId,
+      src: 'gumroad'
+    });
+
     const saleRecord = {
-      saleId,
-      receivedAt: new Date().toISOString(),
-      saleTimestamp: ping.saleTimestamp || new Date().toISOString(),
+      saleId: ping.saleId || `SALE_${crypto.randomBytes(4).toString('hex')}`,
+      orderNumber: ping.orderNumber,
+      saleTimestamp: ping.saleTimestamp,
       email: ping.email,
       fullName: ping.fullName,
       productId: ping.productId,
       productPermalink: ping.productPermalink,
       productName: ping.productName,
+      priceCents: ping.priceCents,
       priceUsd: ping.priceUsd,
       currency: ping.currency,
-      ipCountry: ping.ipCountry,
       isTest: ping.isTest,
       kitSlug: resolved.kit.slug,
       kitTitle: resolved.kit.title,
-      ruleId: resolved.ruleId,
+      ruleId: resolved.rule ? resolved.rule.id : 'default',
       matchReason: resolved.matchReason,
-      redirectUrl: resolved.redirectUrl,
-      staticPageUrl: resolved.staticPageUrl,
-      guideUrl: resolved.guideUrl,
-      receiptText: resolved.receiptText,
-      status: ping.isTest ? 'test_processed' : 'active',
+      redirectUrl: landingUrl,
       refunded: false,
-      amazonClicks: 0
+      disputed: false,
+      createdAt: new Date(this.now()).toISOString()
     };
 
-    const { created } = this.store.recordSale(saleRecord);
-    if (!created) {
-      return { status: 200, body: { ok: true, duplicate: true, saleId } };
-    }
+    this.store.state.sales.push(saleRecord);
+    const buyer = this.store.upsertBuyer({
+      email: ping.email,
+      fullName: ping.fullName,
+      saleId: saleRecord.saleId,
+      kitSlug: resolved.kit.slug,
+      productName: ping.productName
+    });
 
-    // Schedule the 3-step post-purchase onboarding email sequence (unless buyer already unsubscribed)
-    const buyer = this.store.getOrCreateBuyer(ping.email, ping.fullName);
-    const nowMs = Date.now();
-    if (buyer && !buyer.suppressed && !buyer.unsubscribed) {
-      for (const seq of this.config.emailSequence || []) {
-        const dueAt = new Date(nowMs + Number(seq.delayMinutes || 0) * 60_000).toISOString();
-        this.store.enqueueEmailJob({
-          id: crypto.randomUUID(),
-          saleId,
-          email: buyer.email,
-          fullName: buyer.fullName,
-          productName: saleRecord.productName,
-          kitSlug: resolved.kit.slug,
-          step: seq.step,
-          dueAt,
-          status: 'pending',
-          createdAt: new Date(nowMs).toISOString()
-        });
+    // Enqueue configured email sequence (D0 immediate, D2, D6)
+    const steps = this.config.emailSequence || [];
+    const nowMs = this.now();
+    let immediateJobs = [];
+    for (const seq of steps) {
+      const job = {
+        id: `job_${saleRecord.saleId}_${seq.step}`,
+        saleId: saleRecord.saleId,
+        email: ping.email,
+        fullName: ping.fullName,
+        productName: ping.productName,
+        productPermalink: ping.productPermalink,
+        kitSlug: resolved.kit.slug,
+        ruleId: saleRecord.ruleId,
+        landingUrl,
+        step: seq.step,
+        dayOffset: seq.dayOffset,
+        delayMinutes: seq.delayMinutes,
+        subjectTemplate: seq.subject,
+        dueAt: new Date(nowMs + Number(seq.delayMinutes || 0) * 60_000).toISOString(),
+        status: 'pending',
+        createdAt: new Date(nowMs).toISOString(),
+        sentAt: null,
+        providerMessageId: null
+      };
+      this.store.state.queue.push(job);
+      if (Number(seq.delayMinutes || 0) === 0) {
+        immediateJobs.push(job);
       }
     }
 
-    this.store.logEvent('gumroad_sale_processed', {
-      saleId,
-      productName: saleRecord.productName,
+    this.store.logEvent('gumroad_sale_received', {
+      saleId: saleRecord.saleId,
+      email: ping.email,
+      productName: ping.productName,
       kitSlug: resolved.kit.slug,
-      matchReason: resolved.matchReason,
-      isTest: ping.isTest
+      matchReason: resolved.matchReason
     });
     this.store.save();
 
-    // Deliver any immediately due emails (D0 welcome) right away
-    const deliveryResults = await this.runDueEmailQueue();
-
-    // Optional Google Sheet webhook mirror
-    const sheetSync = await this.mirrorSaleToGoogleSheet(saleRecord);
+    // Deliver Day 0 welcome email immediately if buyer is not suppressed/unsubscribed
+    const deliveredNow = [];
+    if (!buyer.unsubscribed && !buyer.suppressed) {
+      for (const job of immediateJobs) {
+        const sent = await this.deliverJob(job);
+        if (sent) deliveredNow.push(sent);
+      }
+    }
 
     return {
       status: 200,
       body: {
         ok: true,
         duplicate: false,
-        saleId,
         sale: saleRecord,
-        emailsDeliveredNow: deliveryResults.sent,
-        sheetSync
+        emailsDeliveredNow: deliveredNow
       }
     };
   }
 
-  async runDueEmailQueue(nowMs = Date.now()) {
-    const nowIso = new Date(nowMs).toISOString();
-    const dueJobs = this.store.getDueEmailJobs(nowIso);
-    const sent = [];
-    const skipped = [];
-
-    for (const job of dueJobs) {
-      const buyer = this.store.state.buyers[job.email];
-      const sale = this.store.findSaleById(job.saleId);
-
-      // Double-check suppression or refund before sending!
-      if (!buyer || buyer.suppressed || buyer.unsubscribed || (sale && sale.refunded)) {
-        job.status = 'cancelled';
-        job.cancelReason = (sale && sale.refunded) ? 'refund' : 'suppressed';
-        skipped.push({ id: job.id, step: job.step, reason: job.cancelReason });
-        continue;
-      }
-
-      const seqConfig = (this.config.emailSequence || []).find((s) => s.step === job.step);
-      if (!seqConfig) {
-        job.status = 'cancelled';
-        job.cancelReason = 'unknown_step';
-        continue;
-      }
-
-      const resolved = resolveKitForGumroadSale(
-        {
-          saleId: job.saleId,
-          productId: sale?.productId || '',
-          productPermalink: sale?.productPermalink || '',
-          productName: sale?.productName || job.productName || ''
-        },
-        this.config,
-        this.catalog
-      );
-
-      const unsubscribeUrl = `${this.config.publicBaseUrl}/unsubscribe?token=${encodeURIComponent(buyer.unsubscribeToken)}`;
-      const rendered = renderBuyerEmail({
-        step: job.step,
-        buyer,
-        sale: sale || { productName: job.productName },
-        resolved,
-        sequenceConfig: seqConfig,
-        config: this.config,
-        unsubscribeUrl
-      });
-
-      try {
-        const delivery = await sendEmail(rendered, this.config);
-        this.store.recordSentEmail(job, delivery, rendered);
-        sent.push({ id: job.id, step: job.step, to: job.email, deliveryId: delivery.id });
-      } catch (err) {
-        job.attempts = (job.attempts || 0) + 1;
-        job.lastError = err.message;
-        if (job.attempts >= 3) job.status = 'failed';
-        skipped.push({ id: job.id, step: job.step, error: err.message });
+  handleRefundOrDispute(ping) {
+    const reason = ping.isRefund ? 'refund' : (ping.isDispute ? 'dispute' : 'cancellation');
+    let updatedSale = null;
+    if (ping.saleId) {
+      updatedSale = this.store.getSaleById(ping.saleId);
+      if (updatedSale) {
+        if (ping.isRefund) updatedSale.refunded = true;
+        if (ping.isDispute) updatedSale.disputed = true;
+        updatedSale.suppressedAt = new Date(this.now()).toISOString();
       }
     }
 
+    const email = ping.email || (updatedSale && updatedSale.email) || '';
+    let cancelledCount = 0;
+
+    // Cancel pending emails for this specific saleId (or all if cancellation without saleId)
+    for (const job of this.store.state.queue) {
+      if (job.status !== 'pending') continue;
+      const matchesSale = ping.saleId && job.saleId === ping.saleId;
+      const matchesEmail = !ping.saleId && email && job.email === email;
+      if (matchesSale || matchesEmail) {
+        job.status = 'cancelled';
+        job.cancelReason = reason;
+        cancelledCount++;
+      }
+    }
+
+    // Only globally suppress buyer if configured AND they have NO other active non-refunded sales!
+    let buyerGloballySuppressed = false;
+    if (email && this.config.gumroad.autoSuppressOnRefundOrDispute) {
+      if (!this.store.hasOtherActiveSale(email, ping.saleId || '')) {
+        this.store.suppressBuyer(email, reason);
+        buyerGloballySuppressed = true;
+      }
+    }
+
+    this.store.logEvent(`gumroad_${reason}`, { saleId: ping.saleId, email, cancelledCount, buyerGloballySuppressed });
     this.store.save();
-    return { processed: dueJobs.length, sent, skipped };
+
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        resource: reason,
+        saleId: ping.saleId,
+        email,
+        cancelledPendingEmails: cancelledCount,
+        buyerGloballySuppressed
+      }
+    };
   }
 
-  simulateGumroadPingPayload(overrides = {}) {
-    const randomSuffix = crypto.randomBytes(3).toString('hex');
-    return new URLSearchParams({
-      resource_name: overrides.resourceName || 'sale',
-      sale_id: overrides.saleId || `sim_${randomSuffix}`,
-      sale_timestamp: new Date().toISOString(),
-      seller_id: overrides.sellerId || this.config.gumroad.expectedSellerId || 'seller_zoncompare',
-      product_id: overrides.productId || '',
-      product_permalink: overrides.productPermalink || 'faceless-youtube-ai-cashflow',
-      product_name: overrides.productName || 'Faceless YouTube AI Cashflow Guide',
-      email: overrides.email || `buyer.${randomSuffix}@example.com`,
-      full_name: overrides.fullName || 'Alex Khan',
-      price: String(overrides.priceCents ?? 900),
-      currency: 'usd',
-      ip_country: 'PK',
-      test: overrides.test === false ? 'false' : 'true'
-    }).toString();
-  }
+  async deliverJob(job) {
+    const buyer = this.store.getBuyer(job.email);
+    if (!buyer || buyer.unsubscribed || buyer.suppressed) {
+      job.status = 'cancelled';
+      job.cancelReason = buyer?.unsubscribed ? 'unsubscribed' : 'suppressed';
+      this.store.save();
+      return null;
+    }
 
-  handleUnsubscribeToken(token) {
-    const result = this.store.unsubscribeByToken(token);
-    this.store.save();
-    return result;
-  }
-
-  recordAmazonClick(input) {
-    const asin = String(input.asin || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const entry = this.store.recordClick({
-      ...input,
-      asin,
-      tag: this.config.amazonAssociateTag
-    });
-    this.store.save();
-    return entry;
-  }
-
-  buildAmazonRedirectUrl(asin, meta = {}) {
-    const subTag = meta.kit ? `gr_${meta.kit}` : (meta.product ? `gr_${meta.product}` : 'zoncompare');
-    return buildAmazonProductUrl(asin, this.config.amazonAssociateTag, subTag);
-  }
-
-  getUnsubscribePreviewUrl(token = 'preview-token') {
-    return `${this.config.publicBaseUrl}/unsubscribe?token=${encodeURIComponent(token)}`;
-  }
-
-  previewEmailTemplate({ productName, productPermalink, fullName, email, step }) {
     const resolved = resolveKitForGumroadSale(
-      { productName: productName || 'Faceless YouTube AI Cashflow Guide', productPermalink: productPermalink || '' },
+      {
+        productId: job.productId || '',
+        productPermalink: job.productPermalink,
+        productName: job.productName,
+        fullName: job.fullName,
+        saleId: job.saleId
+      },
       this.config,
       this.catalog
     );
-    const seqConfig = (this.config.emailSequence || []).find((s) => s.step === step) || this.config.emailSequence[0];
-    return renderBuyerEmail({
-      step: seqConfig.step,
-      buyer: { fullName: fullName || 'Alex Khan', email: email || 'alex@example.com' },
-      sale: { productName: productName || 'Faceless YouTube AI Cashflow Guide' },
+    if (job.landingUrl) {
+      resolved.redirectUrl = job.landingUrl;
+    }
+
+    const unsubscribeUrl = this.buildUnsubscribeUrl(job.email);
+    const rendered = renderBuyerEmail({
+      step: job.step,
+      buyer: { email: job.email, fullName: job.fullName },
+      sale: { productName: job.productName, productPermalink: job.productPermalink, saleId: job.saleId },
       resolved,
-      sequenceConfig: seqConfig,
+      sequenceConfig: { subject: job.subjectTemplate || 'An update on {{productName}} — companion checklist from ZonCompare' },
       config: this.config,
-      unsubscribeUrl: this.getUnsubscribePreviewUrl('preview-token')
+      unsubscribeUrl
     });
+
+    // Hard compliance guard before sending ANY email
+    assertNoDirectAmazonAffiliateLinks(rendered.html, `email:${job.step}`);
+    assertNoDirectAmazonAffiliateLinks(rendered.text, `email:${job.step}`);
+
+    const result = await this.mailer.send({
+      to: job.email,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+      headers: { 'List-Unsubscribe': unsubscribeUrl }
+    });
+
+    job.status = 'sent';
+    job.sentAt = new Date(this.now()).toISOString();
+    job.providerMessageId = result.id || '';
+    job.provider = result.provider;
+    this.store.logEvent('email_sent', {
+      jobId: job.id,
+      step: job.step,
+      to: job.email,
+      provider: result.provider
+    });
+    this.store.save();
+
+    return {
+      jobId: job.id,
+      step: job.step,
+      to: job.email,
+      subject: rendered.subject,
+      provider: result.provider,
+      sentAt: job.sentAt,
+      htmlPath: result.htmlPath || null
+    };
+  }
+
+  async runDueEmailQueue(nowMs = this.now()) {
+    const nowIso = new Date(nowMs).toISOString();
+    const dueJobs = this.store.state.queue.filter((q) => q.status === 'pending' && q.dueAt <= nowIso);
+    const sent = [];
+    const errors = [];
+
+    for (const job of dueJobs) {
+      try {
+        const res = await this.deliverJob(job);
+        if (res) sent.push(res);
+      } catch (err) {
+        job.lastError = err.message;
+        job.attempts = (job.attempts || 0) + 1;
+        errors.push({ jobId: job.id, error: err.message });
+      }
+    }
+    this.store.save();
+    return { checkedAt: nowIso, dueCount: dueJobs.length, sent, errors };
+  }
+
+  recordAmazonClick({ asin, productName, kitSlug, gumroadProduct, saleId, source }) {
+    const cleanAsin = asin ? normalizeAsin(asin) : '';
+    const record = {
+      type: 'amazon_click',
+      asin: cleanAsin,
+      productName: String(productName || '').slice(0, 120),
+      kitSlug: String(kitSlug || '').slice(0, 64),
+      gumroadProduct: String(gumroadProduct || '').slice(0, 64),
+      saleId: String(saleId || '').slice(0, 64),
+      source: String(source || 'web').slice(0, 32),
+      tag: this.config.amazonAssociateTag,
+      timestamp: new Date(this.now()).toISOString()
+    };
+    this.store.state.clicks.push(record);
+    this.store.logEvent('amazon_click', record);
+    this.store.save();
+    return record;
+  }
+
+  previewEmailTemplate({ step = 'welcome', productId = 'ahrcxf', productPermalink = 'mapleadspro', productName = 'MapLeads Pro — Google Maps Lead Extractor', fullName = 'Alex Khan', email = 'alex@example.com' } = {}) {
+    const resolved = resolveKitForGumroadSale(
+      { productId, productPermalink, productName, fullName },
+      this.config,
+      this.catalog
+    );
+    const seqList = this.config.emailSequence || [];
+    const sequenceConfig =
+      seqList.find((s) => s.step === step) ||
+      { subject: 'Thanks for your {{productName}} order — plus your companion gear checklist' };
+
+    const rendered = renderBuyerEmail({
+      step,
+      buyer: { email, fullName },
+      sale: { productName, productPermalink },
+      resolved,
+      sequenceConfig,
+      config: this.config,
+      unsubscribeUrl: this.buildUnsubscribeUrl(email)
+    });
+    assertNoDirectAmazonAffiliateLinks(rendered.html, `preview:${step}`);
+    assertNoDirectAmazonAffiliateLinks(rendered.text, `preview:${step}`);
+    return {
+      step,
+      kitSlug: resolved.kit.slug,
+      kitTitle: resolved.kit.title,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text
+    };
   }
 
   exportSalesCsv() {
-    const headers = ['sale_id', 'received_at', 'buyer_name', 'buyer_email', 'product_name', 'price_usd', 'kit_slug', 'redirect_url', 'status', 'amazon_clicks'];
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = ['sale_id', 'sale_timestamp', 'email', 'full_name', 'product_name', 'product_permalink', 'price_usd', 'kit_slug', 'refunded', 'disputed', 'redirect_url'];
+    const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = this.store.state.sales.map((s) =>
-      [s.saleId, s.receivedAt, s.fullName, s.email, s.productName, s.priceUsd, s.kitSlug, s.redirectUrl, s.status, s.amazonClicks || 0]
-        .map(esc)
-        .join(',')
+      [s.saleId, s.saleTimestamp, s.email, s.fullName, s.productName, s.productPermalink, s.priceUsd, s.kitSlug, s.refunded, s.disputed, s.redirectUrl].map(escape).join(',')
     );
-    return [headers.join(','), ...rows].join('\n');
+    return [headers.join(','), ...rows].join('\n') + '\n';
   }
 
   exportClicksCsv() {
-    const headers = ['timestamp', 'asin', 'product_name', 'kit_slug', 'gumroad_product', 'sale_id', 'source', 'amazon_tag', 'affiliate_url'];
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = this.store.state.clicks.map((c) => {
-      const url = /^[A-Z0-9]{10}$/.test(c.asin || '')
-        ? buildAmazonProductUrl(c.asin, this.config.amazonAssociateTag, c.kitSlug ? `gr_${c.kitSlug}` : '')
-        : '';
-      return [c.timestamp, c.asin, c.productName, c.kitSlug, c.gumroadProduct, c.saleId, c.source, c.tag, url]
-        .map(esc)
-        .join(',');
-    });
-    return [headers.join(','), ...rows].join('\n');
+    const headers = ['timestamp', 'asin', 'product_name', 'kit_slug', 'gumroad_product', 'sale_id', 'source', 'tag'];
+    const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = this.store.state.clicks.map((c) =>
+      [c.timestamp, c.asin, c.productName, c.kitSlug, c.gumroadProduct, c.saleId, c.source, c.tag].map(escape).join(',')
+    );
+    return [headers.join(','), ...rows].join('\n') + '\n';
   }
 
-  buildAllKitLinks() {
-    return this.catalog.kits.map((kit) => {
-      const products = (kit.productAsins || []).map((asin) => {
-        const p = this.catalog.products.find((item) => item.asin === asin);
-        if (!p) return null;
-        return {
-          asin: p.asin,
-          name: p.name,
-          amazonUrl: buildAmazonProductUrl(p.asin, this.config.amazonAssociateTag, `gr_${kit.slug}`)
-        };
-      }).filter(Boolean);
-      return {
-        kitSlug: kit.slug,
-        title: kit.title,
-        redirectUrl: buildBuyerLandingUrl(this.config.siteBaseUrl, kit.slug, { source: 'gumroad' }),
-        products
-      };
-    });
+  parsePing(rawBody) {
+    return parseGumroadPing(rawBody);
   }
 }

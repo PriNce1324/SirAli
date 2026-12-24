@@ -161,12 +161,20 @@ export function renderBuyerEmail({
       '\n'
     : '';
 
+  const unescapeHtml = (s) =>
+    String(s || '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'");
+
   const text = [
     `Hi ${name},`,
     '',
     `${productName} — companion note from ZonCompare (${kit.title})`,
     '',
-    ...introParagraphs.map((p) => p.replace(/<[^>]+>/g, '')),
+    ...introParagraphs.map((p) => unescapeHtml(p.replace(/<[^>]+>/g, ''))),
     plainHighlights,
     `${ctaLabel}: ${ctaUrl}`,
     `${secondaryLabel}: ${secondaryUrl}`,

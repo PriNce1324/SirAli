@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zoncompare",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "exclude": [
+      ".git",
+      ".github",
+      ".gitignore",
+      "automation",
+      "docs",
+      "gumroad-products/source",
+      "node_modules",
+      ".env",
+      ".env.local",
+      "wrangler.jsonc",
+      "worker.js",
+      "package-lock.json",
+      "package.json"
+    ]
+  }
+}

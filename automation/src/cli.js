@@ -39,13 +39,15 @@ async function main() {
   }
 
   if (cmd === 'simulate-sale') {
-    const productName = getArg('--product', 'Faceless YouTube AI Cashflow Guide');
-    const permalink = getArg('--permalink', 'faceless-youtube-ai-cashflow');
+    const productName = getArg('--product', 'MapLeads Pro — Google Maps Lead Extractor');
+    const permalink = getArg('--permalink', 'mapleadspro');
+    const productId = getArg('--product-id', 'ahrcxf');
     const email = getArg('--email', 'alex.buyer@example.com');
     const fullName = getArg('--name', 'Alex Khan');
     const rawPing = engine.simulateGumroadPingPayload({
       productName,
       productPermalink: permalink,
+      productId,
       email,
       fullName
     });
@@ -78,7 +80,8 @@ async function main() {
     console.log(`\nZonCompare Amazon Affiliate Tag: ${config.amazonAssociateTag}\n`);
     for (const kit of links) {
       console.log(`=== ${kit.title} (${kit.kitSlug}) ===`);
-      console.log(`Post-Purchase Redirect URL: ${kit.redirectUrl}`);
+      console.log(`Static Kit URL:          ${kit.staticPageUrl}`);
+      console.log(`Post-Purchase Redirect:  ${kit.redirectUrl}`);
       for (const p of kit.products) {
         console.log(`  - ${p.name} (${p.asin}): ${p.amazonUrl}`);
       }
@@ -95,6 +98,24 @@ async function main() {
     fs.writeFileSync(salesPath, engine.exportSalesCsv(), 'utf8');
     fs.writeFileSync(clicksPath, engine.exportClicksCsv(), 'utf8');
     console.log(`Exported:\n  ${salesPath}\n  ${clicksPath}`);
+    return;
+  }
+
+  if (cmd === 'gumroad-verify-live') {
+    const live = await engine.verifyLiveGumroadProducts();
+    console.log(`\nLive Gumroad Shop Verification (${live.shopUrl}) — ${live.checkedAt}\n`);
+    for (const p of live.products) {
+      if (p.ok) {
+        console.log(`✓ ${p.url}`);
+        console.log(`  Live Title:   ${p.liveName}`);
+        console.log(`  Live ID:      ${p.liveProductId} (${p.idMatches ? 'matches config' : 'ID MISMATCH'})`);
+        console.log(`  Published:    ${p.published ? 'YES' : 'NO'} · Price: ${p.priceFormatted || 'n/a'}`);
+        console.log(`  Matched Kit:  ${p.matchedKit}`);
+        console.log(`  Redirect URL: ${p.redirectUrl}\n`);
+      } else {
+        console.log(`✗ ${p.url} — ${p.error}\n`);
+      }
+    }
     return;
   }
 
@@ -124,24 +145,99 @@ async function main() {
   if (cmd === 'gumroad-update-receipts') {
     const apply = hasFlag('--apply');
     const client = new GumroadClient(config.gumroad.accessToken);
+    const plan = engine.buildGumroadUploadPlan();
     const data = await client.listProducts();
     const products = data.products || [];
-    console.log(`${apply ? 'APPLYING' : 'DRY-RUN (pass --apply to save)'} receipt updates for ${products.length} Gumroad product(s):\n`);
-    for (const prod of products) {
-      const resolved = resolveKitForGumroadSale(
-        {
-          productId: prod.id,
-          productPermalink: prod.custom_permalink || prod.permalink || '',
-          productName: prod.name
-        },
-        config,
-        catalog
-      );
-      console.log(`- ${prod.name} -> ${resolved.kit.title}`);
-      console.log(`  custom_receipt_text: ${resolved.receiptText}`);
+    const byId = new Map(products.map((p) => [p.id, p]));
+    const bySlug = new Map(products.map((p) => [p.custom_permalink || p.permalink, p]));
+    console.log(`${apply ? 'APPLYING' : 'DRY-RUN (pass --apply to save)'} Gumroad API v2 updates for ${plan.length} configured product(s):\n`);
+    for (const item of plan) {
+      const target = byId.get(item.productId) || bySlug.get(item.permalink);
+      console.log(`- ${item.title} (${item.gumroadUrl})`);
+      console.log(`  Matched:               ${target ? `${target.name} [id: ${target.id}]` : 'NOT FOUND in Gumroad account'}`);
+      console.log(`  custom_receipt_text:   ${item.custom_receipt_text}`);
+      console.log(`  custom_summary:        ${item.custom_summary}`);
+      console.log(`  Companion ZIP ready:   ${item.companionZip || 'none'}`);
+      if (apply && target) {
+        await client.updateProduct(target.id, {
+          customReceiptText: item.custom_receipt_text,
+          buttonText: item.custom_view_content_button_text,
+          customSummary: item.custom_summary
+        });
+        console.log('  ✓ Updated receipt text & summary on Gumroad via API v2!');
+      }
+      console.log('');
+    }
+    return;
+  }
+
+  if (cmd === 'gumroad-publish') {
+    const apply = hasFlag('--apply');
+    const uploadFiles = hasFlag('--upload-files');
+    const createMaster = hasFlag('--create-master');
+    const client = new GumroadClient(config.gumroad.accessToken);
+    const plan = engine.buildGumroadUploadPlan();
+
+    const data = await client.listProducts();
+    const products = data.products || [];
+    const byId = new Map(products.map((p) => [p.id, p]));
+    const bySlug = new Map(products.map((p) => [p.custom_permalink || p.permalink, p]));
+
+    console.log(`\n🚀 Gumroad API v2 ${apply ? 'PUBLISH / UPDATE' : 'DRY-RUN'} (${plan.length} products configured)\n`);
+    for (const item of plan) {
+      const target = byId.get(item.productId) || bySlug.get(item.permalink);
+      console.log(`=== ${item.title} (${item.gumroadUrl}) ===`);
+      if (!target) {
+        console.log('  ⚠ Not found in Gumroad account by ID/permalink.');
+        continue;
+      }
+      console.log(`  Found on Gumroad: ${target.name} (id: ${target.id})`);
+      console.log(`  Receipt Text:     ${item.custom_receipt_text}`);
       if (apply) {
-        await client.updateProductReceipt(prod.id, resolved.receiptText, 'Open Guide');
-        console.log('  ✓ Updated on Gumroad!');
+        await client.updateProduct(target.id, {
+          customReceiptText: item.custom_receipt_text,
+          buttonText: item.custom_view_content_button_text,
+          customSummary: item.custom_summary
+        });
+        console.log('  ✓ Receipt text + summary updated via Gumroad API v2.');
+      }
+      if (uploadFiles && item.companionZip && fs.existsSync(item.companionZip)) {
+        if (apply) {
+          const uploaded = await client.uploadLocalFile(item.companionZip);
+          console.log(`  ✓ Uploaded companion file (${uploaded.filename}, ${uploaded.size} bytes): ${uploaded.fileUrl}`);
+        } else {
+          console.log(`  [DRY-RUN] Would upload companion ZIP: ${item.companionZip}`);
+        }
+      }
+      console.log('');
+    }
+
+    if (createMaster) {
+      const masterZip = path.join(config.siteRoot, 'gumroad-products', 'zoncompare-gumroad-affiliate-starter-pack.zip');
+      const permalink = 'zoncompare-gear-kits-pack';
+      const existingMaster = bySlug.get(permalink);
+      const payload = {
+        name: 'ZonCompare — Gumroad Buyer Gear Checklists & Affiliate Automation Pack',
+        description: '<p>Ready-to-use companion gear checklists and Gumroad → Amazon Affiliate workflow templates built by ZonCompare (The Everyday Edit). Includes printable HTML/Markdown buying checklists and compliant post-purchase templates.</p>',
+        customPermalink: permalink,
+        priceCents: 0,
+        customizablePrice: true,
+        suggestedPriceCents: 200,
+        customSummary: 'Independent gear checklists & Gumroad buyer companion templates from ZonCompare.',
+        tags: ['digital-products', 'gumroad', 'amazon-affiliate', 'buying-guides'],
+        draft: false
+      };
+      if (existingMaster) {
+        console.log(`Master pack already exists on Gumroad: ${existingMaster.id}`);
+      } else if (apply) {
+        const created = await client.createProduct(payload);
+        console.log(`✓ Created Gumroad product: ${created.product?.name || payload.name} (id: ${created.product?.id || 'created'})`);
+        if (fs.existsSync(masterZip)) {
+          const up = await client.uploadLocalFile(masterZip);
+          console.log(`✓ Uploaded pack file: ${up.fileUrl}`);
+        }
+      } else {
+        console.log('[DRY-RUN] Would create Gumroad product:', JSON.stringify(payload, null, 2));
       }
     }
     return;
@@ -150,7 +246,7 @@ async function main() {
   if (cmd === 'gumroad-register-ping') {
     const client = new GumroadClient(config.gumroad.accessToken);
     const webhookUrl = getArg('--url', `${config.publicBaseUrl}${config.gumroad.webhookPath}`);
-    const resources = ['sale', 'refund', 'dispute'];
+    const resources = ['sale', 'refund', 'dispute', 'dispute_won'];
     for (const resource of resources) {
       const res = await client.registerResourceSubscription(resource, webhookUrl);
       console.log(`Registered Gumroad ${resource} ping -> ${webhookUrl}:`, res.success ? 'OK' : res);
@@ -160,31 +256,21 @@ async function main() {
 
   if (cmd === 'gumroad-links') {
     console.log(`\nReady-to-Paste Gumroad Redirect URLs & Receipt Copy (${config.gumroad.shopUrl || 'siraliraza.gumroad.com'})\n`);
-    for (const rule of config.productRules || []) {
-      if (!rule.gumroadUrl) continue;
-      const samplePermalink = (rule.match.permalinks && rule.match.permalinks[0]) || rule.id;
-      const sampleName = rule.label.replace(/\s*\([^)]*\)\s*$/, '');
-      const resolved = resolveKitForGumroadSale(
-        {
-          productId: (rule.match.productIds && rule.match.productIds[0]) || '',
-          productPermalink: samplePermalink,
-          productName: sampleName
-        },
-        config,
-        catalog
-      );
-      console.log(`=== ${rule.label} ===`);
-      console.log(`Gumroad URL:   ${rule.gumroadUrl}`);
-      console.log(`Product ID:    ${(rule.match.productIds || []).join(', ') || 'n/a'}`);
-      console.log(`Matched Kit:   ${resolved.kit.title} (${resolved.matchReason})`);
-      console.log(`Redirect URL:  ${resolved.redirectUrl}`);
-      console.log(`Static Kit:    ${resolved.staticPageUrl}`);
-      console.log(`Receipt Text:  ${resolved.receiptText}\n`);
+    const plan = engine.buildGumroadUploadPlan();
+    for (const item of plan) {
+      console.log(`=== ${item.label} ===`);
+      console.log(`Gumroad URL:   ${item.gumroadUrl}`);
+      console.log(`Product ID:    ${item.productId}`);
+      console.log(`Matched Kit:   ${item.kitTitle}`);
+      console.log(`Redirect URL:  ${item.redirectUrl}`);
+      console.log(`Static Kit:    ${item.staticPageUrl}`);
+      console.log(`Receipt Text:  ${item.custom_receipt_text}`);
+      console.log(`Companion ZIP: ${item.companionZip || 'not built yet'}\n`);
     }
     return;
   }
 
-  console.log('Usage: node src/cli.js <start|simulate-sale|run-queue|build-links|export-csv|gumroad-links|gumroad-sync|gumroad-update-receipts|gumroad-register-ping>');
+  console.log('Usage: node src/cli.js <start|simulate-sale|run-queue|build-links|export-csv|gumroad-links|gumroad-verify-live|gumroad-sync|gumroad-update-receipts|gumroad-publish|gumroad-register-ping>');
 }
 
 main().catch((err) => {
