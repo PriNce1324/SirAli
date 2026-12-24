@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gumroad → Amazon Affiliate Automation Control Panel | ZonCompare</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#22303f" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <style>
+    .dash-shell { padding: 28px 0 60px; }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 18px 0 26px;
+    }
+    .pipe-node {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      position: relative;
+    }
+    .pipe-node .step-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--amber-dark);
+    }
+    .pipe-node h4 { margin: 4px 0 4px; font-size: 0.96rem; color: var(--navy); }
+    .pipe-node p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); font-weight: 700; }
+    .kpi .val { font-size: 1.85rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .dash-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 1.2rem; color: var(--navy); }
+    .panel-sub { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+    .status-dot {
+      display: inline-block;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #22c55e; margin-right: 6px;
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    .pill-ok { background: #e7f7ed; color: #15803d; }
+    .pill-warn { background: #fff3d6; color: #92400e; }
+    .pill-err { background: #fef2f2; color: #b91c1c; }
+    .email-frame {
+      width: 100%;
+      height: 420px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f6f7f9;
+    }
+    .table-mini { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    .table-mini th, .table-mini td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .table-mini th { font-size: 0.76rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+    .table-scroll { overflow-x: auto; max-height: 340px; overflow-y: auto; }
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 960px) {
+      .pipeline { grid-template-columns: 1fr 1fr; }
+      .dash-two-col, .mini-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="logo" href="/">Zon<span>Compare</span> <span style="font-size:0.78rem;font-weight:600;color:#c3ccd6;margin-left:6px;">Automation</span></a>
+      <nav class="site-nav" id="site-nav">
+        <a href="/">Live site</a>
+        <a href="/kits/index.html">Gear kits</a>
+        <a href="/kits/thank-you.html?kit=faceless-youtube-creator&product=faceless-youtube-ai-cashflow&name=Alex&src=gumroad">Buyer preview</a>
+        <a href="/guides/index.html">Buying guides</a>
+        <a href="/dashboard" class="active">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dash-shell">
+    <div class="container">
+      <div class="buyer-welcome-banner" style="background:#fff;border:1px solid var(--border);border-left:4px solid #15803d;box-shadow:var(--shadow);">
+        <div>
+          <p class="eyebrow" style="color:#15803d;margin-bottom:4px;"><span class="status-dot"></span>Gumroad → Amazon Affiliate Engine Live</p>
+          <h2 style="font-size:1.45rem;">ZonCompare Automation Control Panel</h2>
+          <p>Amazon Associates Tag: <strong><code id="aff-tag">topreview0a3e-20</code></strong> · Email Delivery Mode: <strong id="mail-mode">outbox</strong> · Zero raw Amazon links sent in email (policy enforced).</p>
+          <div class="badge-row">
+            <span class="pill pill-ok" id="badge-compliance">✓ Amazon Associates Policy Guard Active</span>
+            <span class="pill pill-ok" id="badge-webhook">✓ Gumroad Webhook Endpoint Ready</span>
+            <span class="pill pill-ok" id="badge-refund">✓ Auto-Suppress on Refund/Dispute</span>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn btn-small" type="button" id="btn-refresh">Refresh data</button>
+          <a class="btn btn-small btn-outline" href="/api/export/sales.csv">Export Sales CSV</a>
+          <a class="btn btn-small btn-outline" href="/api/export/clicks.csv">Export Clicks CSV</a>
+        </div>
+      </div>
+
+      <!-- Pipeline Diagram -->
+      <div class="pipeline">
+        <div class="pipe-node">
+          <span class="step-tag">Step 1 · Trigger</span>
+          <h4>Gumroad Sale Ping</h4>
+          <p>Buyer checks out → Gumroad POSTs signed ping to <code>/webhooks/gumroad</code>.</p>
+        </div>
+        <div class="pipe-node">
+          <span class="step-tag">Step 2 · Match</span>
+          <h4>Assign Gear Kit</h4>
+          <p>Matches product ID, permalink, or keywords → Creator, AI Desk, Home, or Fitness kit.</p>
+        </div>
+        <div class="pipe-node">
+          <span class="step-tag">Step 3 · Nurture</span>
+          <h4>3-Email Drip (D0/D2/D6)</h4>
+          <p>Sends helpful checklist links to ZonCompare pages — never direct Amazon links in email.</p>
+        </div>
+        <div class="pipe-node">
+          <span class="step-tag">Step 4 · Land</span>
+          <h4>ZonCompare Gear Page</h4>
+          <p>Personalized <code>kits/thank-you.html</code> with honest notes &amp; clear disclosure.</p>
+        </div>
+        <div class="pipe-node">
+          <span class="step-tag">Step 5 · Earn</span>
+          <h4>Amazon Click + Tag</h4>
+          <p>Tracked click → <code>amazon.com/dp/&lt;ASIN&gt;?tag=topreview0a3e-20</code>.</p>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Gumroad Sales</div><div class="val" id="kpi-sales">0</div></div>
+        <div class="kpi"><div class="label">Active Buyers</div><div class="val" id="kpi-buyers">0</div></div>
+        <div class="kpi"><div class="label">Emails Delivered</div><div class="val" id="kpi-sent">0</div></div>
+        <div class="kpi"><div class="label">Emails Scheduled</div><div class="val" id="kpi-pending">0</div></div>
+        <div class="kpi"><div class="label">Refunded / Suppressed</div><div class="val" id="kpi-suppressed">0</div></div>
+        <div class="kpi"><div class="label">Amazon Affiliate Clicks</div><div class="val" id="kpi-clicks">0</div></div>
+      </div>
+
+      <!-- Simulator + Email Preview -->
+      <div class="dash-two-col">
+        <div class="panel">
+          <h2>1. Simulate a Gumroad Sale (End-to-End Test)</h2>
+          <p class="panel-sub">Fires the real Gumroad webhook pipeline locally, matches the gear kit, queues D0/D2/D6 emails, and renders the compliant welcome email.</p>
+          <form id="sim-form">
+            <div class="form-group">
+              <label for="sim-product-name">Gumroad Product</label>
+              <select id="sim-product-name">
+                <option value="mapleadspro|MapLeads Pro — Google Maps Lead Extractor">MapLeads Pro ($2 · /l/mapleadspro) → Prospecting &amp; Desk Kit</option>
+                <option value="100-kids-worksheets|Kids Worksheets Pack — 100 Printable Pages">Kids Worksheets Pack ($1+ · /l/100-kids-worksheets) → Kids Learning &amp; Family Kit</option>
+                <option value="youtube-automation|Faceless YouTube AI Cashflow Playbook">Faceless YouTube AI Cashflow Playbook ($5 · /l/youtube-automation) → Creator Kit</option>
+                <option value="earnwithai|How to Earn Money with AI — 20 Websites Playbook">How to Earn Money with AI ($6 · /l/earnwithai) → AI &amp; Desk Kit</option>
+                <option value="home-reset-planner|Home Reset Digital Planner">Home Reset Digital Planner → Home &amp; Everyday Kit</option>
+                <option value="30-day-home-workout|30-Day Home Workout Plan">30-Day Home Workout Plan → Fitness Kit</option>
+              </select>
+            </div>
+            <div class="mini-grid">
+              <div class="form-group">
+                <label for="sim-buyer-name">Buyer Name</label>
+                <input id="sim-buyer-name" type="text" value="Alex Khan" />
+              </div>
+              <div class="form-group">
+                <label for="sim-buyer-email">Buyer Email</label>
+                <input id="sim-buyer-email" type="email" value="alex.buyer@example.com" />
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-small" type="submit">Send simulated Gumroad ping</button>
+              <button class="btn btn-small btn-outline" type="button" id="btn-run-due">Run due emails now</button>
+              <button class="btn btn-small btn-outline" type="button" id="btn-advance-clock">Fast-forward +7 days &amp; send</button>
+            </div>
+          </form>
+          <div id="sim-result" class="disclosure-note" style="margin-top:16px;display:none;"></div>
+        </div>
+
+        <div class="panel">
+          <h2>2. Live Compliant Email Sequence Preview</h2>
+          <p class="panel-sub">Inspect the exact HTML emails sent to Gumroad buyers. Notice every CTA routes to ZonCompare pages — zero raw Amazon affiliate links.</p>
+          <div class="mini-grid" style="margin-bottom:12px;">
+            <div class="form-group" style="margin:0;">
+              <label for="preview-product">Product</label>
+              <select id="preview-product">
+                <option value="mapleadspro">MapLeads Pro — Google Maps Lead Extractor ($2)</option>
+                <option value="100-kids-worksheets">Kids Worksheets Pack — 100 Printable Pages ($1+)</option>
+                <option value="youtube-automation">Faceless YouTube AI Cashflow Playbook ($5)</option>
+                <option value="earnwithai">How to Earn Money with AI — 20 Websites Playbook ($6)</option>
+                <option value="home-reset-planner">Home Reset Digital Planner</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="preview-step">Sequence Step</label>
+              <select id="preview-step">
+                <option value="welcome">Day 0 — Welcome &amp; Gear Checklist</option>
+                <option value="setup-tip">Day 2 — Setup Tip &amp; Buying Guide</option>
+                <option value="buying-reminder">Day 6 — Checklist Reminder</option>
+              </select>
+            </div>
+          </div>
+          <div id="preview-subject" class="mini-note" style="margin:0 0 8px;font-weight:700;color:var(--navy);"></div>
+          <iframe id="email-preview-frame" class="email-frame" title="Rendered email preview"></iframe>
+        </div>
+      </div>
+
+      <!-- Ready-to-Paste Gumroad Setup -->
+      <div class="panel" style="margin-bottom:24px;">
+        <h2>3. Paste these into your Gumroad account (2-minute setup)</h2>
+        <p class="panel-sub">Use your live ZonCompare domain for static redirects (works immediately) and your hosted automation server URL for the live webhook.</p>
+        <div class="builder-grid">
+          <div>
+            <div class="snippet-head">
+              <strong>Gumroad Ping / Webhook URL (Settings → Advanced → Ping)</strong>
+              <button class="copy-btn" type="button" data-copy="cfg-webhook-url">Copy</button>
+            </div>
+            <div class="snippet-box" id="cfg-webhook-url">Loading…</div>
+
+            <div class="snippet-head">
+              <strong>Redirect URL — MapLeads Pro (/l/mapleadspro · ID: ahrcxf)</strong>
+              <button class="copy-btn" type="button" data-copy="cfg-redir-map">Copy</button>
+            </div>
+            <div class="snippet-box" id="cfg-redir-map">Loading…</div>
+
+            <div class="snippet-head">
+              <strong>Redirect URL — Faceless YouTube AI Cashflow Playbook (/l/youtube-automation · ID: lcnbda)</strong>
+              <button class="copy-btn" type="button" data-copy="cfg-redir-yt">Copy</button>
+            </div>
+            <div class="snippet-box" id="cfg-redir-yt">Loading…</div>
+
+            <div class="snippet-head">
+              <strong>Redirect URL — How to Earn Money with AI (/l/earnwithai · ID: fxkjdu)</strong>
+              <button class="copy-btn" type="button" data-copy="cfg-redir-ai">Copy</button>
+            </div>
+            <div class="snippet-box" id="cfg-redir-ai">Loading…</div>
+
+            <div class="snippet-head">
+              <strong>Redirect URL — 100 Kids Worksheets Pack (/l/100-kids-worksheets · ID: xwkdsr)</strong>
+              <button class="copy-btn" type="button" data-copy="cfg-redir-kids">Copy</button>
+            </div>
+            <div class="snippet-box" id="cfg-redir-kids">Loading…</div>
+          </div>
+          <div>
+            <div class="snippet-head">
+              <strong>Universal Fallback Redirect URL (any other Gumroad product)</strong>
+              <button class="copy-btn" type="button" data-copy="cfg-redir-default">Copy</button>
+            </div>
+            <div class="snippet-box" id="cfg-redir-default">Loading…</div>
+
+            <div class="checklist-card">
+              <h3>Gumroad Account Checklist</h3>
+              <ul>
+                <li><strong>Step A:</strong> Open each Gumroad product → <em>Settings → Receipt / Redirect</em> → paste the matching Redirect URL above.</li>
+                <li><strong>Step B:</strong> Open <em>Settings → Advanced → Ping</em> → paste the Webhook URL and turn on <strong>Ping Signing</strong> (HMAC-SHA256).</li>
+                <li><strong>Step C:</strong> Optional — add <code>GUMROAD_ACCESS_TOKEN</code> in <code>automation/.env</code> and run <code>npm run gumroad-receipts</code> to update receipt messages via Gumroad API v2 automatically.</li>
+                <li><strong>Step D:</strong> Keep <code>MAIL_PROVIDER=resend</code> or <code>brevo</code> in production (with verified sender domain) so D2 and D6 follow-up emails send automatically.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Sales & Queue Tables -->
+      <div class="dash-two-col">
+        <div class="panel">
+          <h2>Gumroad Buyers &amp; Matched Kits</h2>
+          <p class="panel-sub">Includes live redirect test links and one-click refund simulation to verify suppression.</p>
+          <div class="table-scroll">
+            <table class="table-mini">
+              <thead>
+                <tr><th>Buyer / Product</th><th>Matched Kit</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="sales-tbody">
+                <tr><td colspan="3" class="muted">No sales yet — simulate one above!</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Email Queue &amp; Outbox Log</h2>
+          <p class="panel-sub">Tracks D0, D2, and D6 deliveries and automatic cancellation on refund or unsubscribe.</p>
+          <div class="table-scroll">
+            <table class="table-mini">
+              <thead>
+                <tr><th>Step</th><th>Recipient</th><th>Status</th><th>Due / Sent</th></tr>
+              </thead>
+              <tbody id="queue-tbody">
+                <tr><td colspan="4" class="muted">Queue is empty.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Amazon Click Attribution -->
+      <div class="panel">
+        <h2>Amazon Affiliate Click Attribution (<code>tag=topreview0a3e-20</code>)</h2>
+        <p class="panel-sub">Recorded from <code>/go/&lt;ASIN&gt;</code> redirects and ZonCompare site beacons.</p>
+        <div class="table-scroll">
+          <table class="table-mini">
+            <thead>
+              <tr><th>Time</th><th>ASIN / Product</th><th>Kit</th><th>Gumroad Source</th><th>Affiliate Link</th></tr>
+            </thead>
+            <tbody id="clicks-tbody">
+              <tr><td colspan="5" class="muted">No clicks recorded yet. Click any "Check on Amazon ↗" button on a gear kit page to test tracking.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      async function fetchJson(url, opts) {
+        const res = await fetch(url, opts);
+        return res.json();
+      }
+
+      async function loadConfig() {
+        const data = await fetchJson('/api/config');
+        if (!data.ok) return;
+        const cfg = data.config;
+        document.getElementById('aff-tag').textContent = cfg.amazonAssociateTag;
+        document.getElementById('mail-mode').textContent = cfg.mail.provider;
+
+        const origin = window.location.origin;
+        document.getElementById('cfg-webhook-url').textContent = origin + cfg.gumroad.webhookPath;
+        document.getElementById('cfg-redir-map').textContent =
+          cfg.siteBaseUrl + '/kits/thank-you.html?kit=mapleads-prospecting-desk&product=mapleadspro&src=gumroad';
+        document.getElementById('cfg-redir-yt').textContent =
+          cfg.siteBaseUrl + '/kits/thank-you.html?kit=faceless-youtube-creator&product=youtube-automation&src=gumroad';
+        document.getElementById('cfg-redir-ai').textContent =
+          cfg.siteBaseUrl + '/kits/thank-you.html?kit=ai-workflow-setup&product=earnwithai&src=gumroad';
+        document.getElementById('cfg-redir-kids').textContent =
+          cfg.siteBaseUrl + '/kits/thank-you.html?kit=kids-learning-family&product=100-kids-worksheets&src=gumroad';
+        document.getElementById('cfg-redir-default').textContent =
+          cfg.siteBaseUrl + '/kits/thank-you.html?kit=home-everyday-starter&src=gumroad';
+      }
+
+      async function loadStatsAndTables() {
+        const [statsData, salesData, queueData, clicksData] = await Promise.all([
+          fetchJson('/api/stats'),
+          fetchJson('/api/sales'),
+          fetchJson('/api/queue'),
+          fetchJson('/api/clicks')
+        ]);
+
+        if (statsData.ok) {
+          const s = statsData.stats;
+          document.getElementById('kpi-sales').textContent = s.totalSales;
+          document.getElementById('kpi-buyers').textContent = s.activeSubscribers;
+          document.getElementById('kpi-sent').textContent = s.emailsSent;
+          document.getElementById('kpi-pending').textContent = s.emailsPending;
+          document.getElementById('kpi-suppressed').textContent = s.refundedSales + s.suppressedBuyers;
+          document.getElementById('kpi-clicks').textContent = s.totalAmazonClicks;
+        }
+
+        const salesTbody = document.getElementById('sales-tbody');
+        const sales = salesData.sales || [];
+        if (!sales.length) {
+          salesTbody.innerHTML = '<tr><td colspan="3" class="muted">No sales yet — simulate one above!</td></tr>';
+        } else {
+          salesTbody.innerHTML = sales.map(sale => `
+            <tr>
+              <td>
+                <strong>${esc(sale.fullName || 'Buyer')}</strong><br>
+                <span class="muted">${esc(sale.email)}</span><br>
+                <span class="pill">${esc(sale.productName)}</span>
+              </td>
+              <td>
+                <strong>${esc(sale.kitTitle)}</strong><br>
+                <span class="muted">${esc(sale.matchReason)}</span>
+                ${sale.refunded ? '<br><span class="pill pill-err">Refunded</span>' : ''}
+              </td>
+              <td>
+                <a href="${esc(sale.redirectUrl)}" target="_blank" rel="noopener" style="font-weight:700;">Buyer page ↗</a><br>
+                <a href="/go/B09XS7JWHH?kit=${encodeURIComponent(sale.kitSlug)}&product=${encodeURIComponent(sale.productPermalink)}&sale=${encodeURIComponent(sale.saleId)}" target="_blank" rel="noopener" style="font-weight:700;">Test Amazon click ↗</a>
+                ${!sale.refunded ? `<br><button class="copy-btn" type="button" data-refund-sale="${esc(sale.saleId)}" style="margin-top:6px;color:#b91c1c;">Simulate refund</button>` : ''}
+              </td>
+            </tr>`).join('');
+
+          salesTbody.querySelectorAll('[data-refund-sale]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              await fetchJson('/api/simulate/refund', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ saleId: btn.getAttribute('data-refund-sale'), reason: 'refund' })
+              });
+              refreshAll();
+            });
+          });
+        }
+
+        const queueTbody = document.getElementById('queue-tbody');
+        const queue = queueData.queue || [];
+        if (!queue.length) {
+          queueTbody.innerHTML = '<tr><td colspan="4" class="muted">Queue is empty.</td></tr>';
+        } else {
+          queueTbody.innerHTML = queue.slice().reverse().map(q => {
+            const pillClass = q.status === 'sent' ? 'pill-ok' : (q.status === 'cancelled' ? 'pill-err' : 'pill-warn');
+            const when = q.sentAt || q.dueAt;
+            return `
+              <tr>
+                <td><strong>${esc(q.step)}</strong></td>
+                <td>${esc(q.email)}</td>
+                <td><span class="pill ${pillClass}">${esc(q.status)}</span>${q.cancelReason ? `<br><span class="muted">${esc(q.cancelReason)}</span>` : ''}</td>
+                <td class="muted">${esc(String(when || '').replace('T', ' ').slice(0, 19))}</td>
+              </tr>`;
+          }).join('');
+        }
+
+        const clicksTbody = document.getElementById('clicks-tbody');
+        const clicks = clicksData.clicks || [];
+        if (!clicks.length) {
+          clicksTbody.innerHTML = '<tr><td colspan="5" class="muted">No clicks recorded yet. Click any "Check on Amazon ↗" button on a gear kit page to test tracking.</td></tr>';
+        } else {
+          clicksTbody.innerHTML = clicks.slice(0, 30).map(c => `
+            <tr>
+              <td class="muted">${esc(String(c.timestamp || '').replace('T', ' ').slice(0, 19))}</td>
+              <td><strong>${esc(c.asin || '—')}</strong> ${esc(c.productName || '')}</td>
+              <td>${esc(c.kitSlug || '—')}</td>
+              <td>${esc(c.gumroadProduct || c.source || '—')}</td>
+              <td><code>tag=${esc(c.tag)}</code></td>
+            </tr>`).join('');
+        }
+      }
+
+      async function loadEmailPreview() {
+        const selProd = document.getElementById('preview-product');
+        const prodMap = {
+          'mapleadspro': 'MapLeads Pro — Google Maps Lead Extractor',
+          '100-kids-worksheets': 'Kids Worksheets Pack — 100 Printable Pages',
+          'youtube-automation': 'Faceless YouTube AI Cashflow Playbook',
+          'earnwithai': 'How to Earn Money with AI — 20 Websites Playbook',
+          'home-reset-planner': 'Home Reset Digital Planner'
+        };
+        const permalink = selProd.value;
+        const step = document.getElementById('preview-step').value;
+        const qs = new URLSearchParams({
+          productName: prodMap[permalink] || permalink,
+          productPermalink: permalink,
+          fullName: 'Alex Khan',
+          email: 'alex@example.com',
+          step
+        });
+        const data = await fetchJson('/api/templates/preview?' + qs.toString());
+        if (!data.ok) return;
+        document.getElementById('preview-subject').textContent = 'Subject: ' + data.preview.subject;
+        const frame = document.getElementById('email-preview-frame');
+        frame.srcdoc = data.preview.html;
+      }
+
+      async function refreshAll() {
+        await Promise.all([loadConfig(), loadStatsAndTables(), loadEmailPreview()]);
+      }
+
+      document.getElementById('sim-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const val = document.getElementById('sim-product-name').value;
+        const [permalink, productName] = val.split('|');
+        const fullName = document.getElementById('sim-buyer-name').value.trim();
+        const email = document.getElementById('sim-buyer-email').value.trim();
+        const data = await fetchJson('/api/simulate/sale', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ productPermalink: permalink, productName, fullName, email })
+        });
+        const box = document.getElementById('sim-result');
+        box.style.display = 'block';
+        if (data.ok && data.sale) {
+          box.innerHTML =
+            '<strong>✓ Gumroad sale processed!</strong> Assigned <strong>' + esc(data.sale.kitTitle) +
+            '</strong> (' + esc(data.sale.matchReason) + '). Day 0 welcome email delivered (<code>' + esc(data.emailsDeliveredNow.length) +
+            '</code>).<br>Buyer redirect URL: <a href="' + esc(data.sale.redirectUrl) + '" target="_blank" rel="noopener">' + esc(data.sale.redirectUrl) + '</a>';
+        } else {
+          box.textContent = 'Result: ' + JSON.stringify(data);
+        }
+        await loadStatsAndTables();
+      });
+
+      document.getElementById('btn-run-due').addEventListener('click', async () => {
+        const res = await fetchJson('/api/queue/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const box = document.getElementById('sim-result');
+        box.style.display = 'block';
+        box.textContent = 'Queue check complete — sent ' + (res.sent ? res.sent.length : 0) + ' email(s).';
+        await loadStatsAndTables();
+      });
+
+      document.getElementById('btn-advance-clock').addEventListener('click', async () => {
+        const res = await fetchJson('/api/queue/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ advanceMinutes: 10080 })
+        });
+        const box = document.getElementById('sim-result');
+        box.style.display = 'block';
+        box.textContent = 'Fast-forwarded +7 days — delivered ' + (res.sent ? res.sent.length : 0) + ' scheduled follow-up email(s) (D2 & D6)!';
+        await loadStatsAndTables();
+      });
+
+      document.getElementById('btn-refresh').addEventListener('click', refreshAll);
+      document.getElementById('preview-product').addEventListener('change', loadEmailPreview);
+      document.getElementById('preview-step').addEventListener('change', loadEmailPreview);
+
+      document.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const el = document.getElementById(btn.getAttribute('data-copy'));
+          if (!el) return;
+          navigator.clipboard?.writeText(el.textContent.trim());
+          const orig = btn.textContent;
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => { btn.textContent = orig; }, 1500);
+        });
+      });
+
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>

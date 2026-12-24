@@ -1,0 +1,20 @@
+{
+  "name": "zoncompare-gumroad-amazon-automation",
+  "version": "1.0.0",
+  "description": "Compliant Gumroad -> ZonCompare Amazon Affiliate automation (tag: topreview0a3e-20)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/cli.js start",
+    "test": "node --test test/automation.test.js",
+    "simulate": "node src/cli.js simulate-sale",
+    "queue": "node src/cli.js run-queue",
+    "links": "node src/cli.js build-links",
+    "export-csv": "node src/cli.js export-csv",
+    "gumroad-links": "node src/cli.js gumroad-links",
+    "gumroad-sync": "node src/cli.js gumroad-sync",
+    "gumroad-receipts": "node src/cli.js gumroad-update-receipts"
+  }
+}
