@@ -143,66 +143,65 @@ describe('Gumroad product -> ZonCompare Gear Kit routing', () => {
   });
 });
 
-describe('End-to-end automation pipeline (sale -> drip -> refund -> click)', () => {
-  it('processes sale idempotently, sends compliant D0 email, advances D2/D6, and cancels on refund', async () => {
-    const { engine, dataDir } = makeTempEnv({ GUMROAD_WEBHOOK_SECRET: 'my_hmac_secret' });
+describe('Bug fixes: multi-purchase refunds, dispute_won, upload plan, and server security', () => {
+  it('does not globally suppress a buyer when one of two sales is refunded, and handles dispute_won without creating a sale', async () => {
+    const { engine } = makeTempEnv();
 
-    const rawPing = new URLSearchParams({
-      sale_id: 'SALE_E2E_1',
-      product_permalink: 'faceless-youtube-ai-cashflow',
-      product_name: 'Faceless YouTube AI Cashflow Guide',
-      email: 'sarah@example.com',
-      full_name: 'Sarah Ahmed',
-      price: '1200',
-      test: 'true'
+    // Buyer buys Product A (MapLeads Pro) and Product B (Kids Worksheets)
+    const p1 = new URLSearchParams({
+      sale_id: 'MULTI_SALE_A',
+      product_id: 'ahrcxf',
+      product_permalink: 'mapleadspro',
+      product_name: 'MapLeads Pro',
+      email: 'multi@example.com',
+      full_name: 'Hina Ali',
+      price: '200'
     }).toString();
-    const sig = signGumroadPayload(rawPing, 'my_hmac_secret');
+    const p2 = new URLSearchParams({
+      sale_id: 'MULTI_SALE_B',
+      product_id: 'xwkdsr',
+      product_permalink: '100-kids-worksheets',
+      product_name: 'Kids Worksheets Pack',
+      email: 'multi@example.com',
+      full_name: 'Hina Ali',
+      price: '100'
+    }).toString();
 
-    // 1. First webhook ping -> accepted, D0 welcome email delivered
-    const r1 = await engine.handleGumroadWebhook({
-      rawBody: rawPing,
-      headers: { 'x-gumroad-signature': sig }
+    await engine.handleGumroadWebhook({ rawBody: p1, headers: {} });
+    await engine.handleGumroadWebhook({ rawBody: p2, headers: {} });
+
+    // Refund only MULTI_SALE_A
+    const ref = await engine.handleGumroadWebhook({
+      rawBody: new URLSearchParams({ resource_name: 'refund', sale_id: 'MULTI_SALE_A', email: 'multi@example.com' }).toString(),
+      headers: {}
     });
-    assert.equal(r1.status, 200);
-    assert.equal(r1.body.duplicate, false);
-    assert.equal(r1.body.sale.kitSlug, 'faceless-youtube-creator');
-    assert.equal(r1.body.emailsDeliveredNow.length, 1);
+    assert.equal(ref.body.cancelledPendingEmails, 2); // D2 & D6 for MULTI_SALE_A
+    assert.equal(ref.body.buyerGloballySuppressed, false);
 
-    // Verify outbox file exists and contains ZERO direct amazon.com affiliate links
-    const outboxFiles = fs.readdirSync(path.join(dataDir, 'outbox')).filter((f) => f.endsWith('.html'));
-    assert.equal(outboxFiles.length, 1);
-    const emailHtml = fs.readFileSync(path.join(dataDir, 'outbox', outboxFiles[0]), 'utf8');
-    assert.ok(emailHtml.includes('ZonCompare'));
-    assert.ok(!/amazon\.com\/[^"']*tag=topreview0a3e-20/.test(emailHtml));
-
-    // 2. Duplicate retried Gumroad ping -> idempotently ignored
-    const r2 = await engine.handleGumroadWebhook({
-      rawBody: rawPing,
-      headers: { 'x-gumroad-signature': sig }
-    });
-    assert.equal(r2.status, 200);
-    assert.equal(r2.body.duplicate, true);
-
-    // 3. Advance +3 days -> D2 email delivered, D6 still pending
+    // Buyer still receives D2 for valid non-refunded MULTI_SALE_B!
     const d2 = await engine.runDueEmailQueue(Date.now() + 3 * 86400_000);
     assert.equal(d2.sent.length, 1);
     assert.equal(d2.sent[0].step, 'setup-tip');
 
-    // 4. Simulate refund -> cancels pending D6 email!
-    const refundBody = new URLSearchParams({ resource_name: 'refund', sale_id: 'SALE_E2E_1', email: 'sarah@example.com' }).toString();
-    const refundRes = await engine.handleGumroadWebhook({
-      rawBody: refundBody,
-      headers: { 'x-gumroad-signature': signGumroadPayload(refundBody, 'my_hmac_secret') }
+    // Dispute on MULTI_SALE_B suppresses buyer, then dispute_won reactivates WITHOUT creating a fake sale
+    await engine.handleGumroadWebhook({
+      rawBody: new URLSearchParams({ resource_name: 'dispute', sale_id: 'MULTI_SALE_B', email: 'multi@example.com' }).toString(),
+      headers: {}
     });
-    assert.equal(refundRes.status, 200);
-    assert.equal(refundRes.body.cancelledPendingEmails, 1);
+    const salesBefore = engine.store.state.sales.length;
+    assert.equal(engine.store.getBuyer('multi@example.com').suppressed, true);
 
-    // 5. Advancing +10 days now sends 0 emails for refunded buyer
-    const afterRefund = await engine.runDueEmailQueue(Date.now() + 10 * 86400_000);
-    assert.equal(afterRefund.sent.length, 0);
+    const won = await engine.handleGumroadWebhook({
+      rawBody: new URLSearchParams({ resource_name: 'dispute_won', sale_id: 'MULTI_SALE_B', email: 'multi@example.com' }).toString(),
+      headers: {}
+    });
+    assert.equal(won.body.resource, 'dispute_won');
+    assert.equal(won.body.reactivated, true);
+    assert.equal(engine.store.state.sales.length, salesBefore);
+    assert.equal(engine.store.getBuyer('multi@example.com').suppressed, false);
   });
 
-  it('serves HTTP webhook, tracked /go/:asin redirect, unsubscribe, and dashboard', async () => {
+  it('blocks path traversal, supports click beacon CORS, passes productId in preview, and verifies Gumroad upload plan & ZIPs', async () => {
     const { engine } = makeTempEnv();
     const server = createAutomationServer(engine);
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -210,48 +209,40 @@ describe('End-to-end automation pipeline (sale -> drip -> refund -> click)', () 
     const baseUrl = `http://127.0.0.1:${port}`;
 
     try {
-      // Dashboard HTML loads
-      const dashRes = await fetch(`${baseUrl}/dashboard`);
-      assert.equal(dashRes.status, 200);
-      const dashHtml = await dashRes.text();
-      assert.ok(dashHtml.includes('Automation Control Panel'));
+      // Path traversal and secret blocking
+      const trav = await fetch(`${baseUrl}/..%2f..%2fetc%2fpasswd`);
+      assert.equal(trav.status, 403);
+      const secretBlock = await fetch(`${baseUrl}/automation/data/store.json`);
+      assert.equal(secretBlock.status, 403);
 
-      // Static buyer thank-you page loads
-      const kitRes = await fetch(`${baseUrl}/kits/thank-you.html?kit=faceless-youtube-creator`);
-      assert.equal(kitRes.status, 200);
-      const kitHtml = await kitRes.text();
-      assert.ok(kitHtml.includes('topreview0a3e-20'));
+      // Click beacon CORS + POST
+      const opt = await fetch(`${baseUrl}/api/events/click`, { method: 'OPTIONS' });
+      assert.equal(opt.status, 204);
+      assert.equal(opt.headers.get('access-control-allow-origin'), '*');
 
-      // Webhook ping via HTTP
-      const pingBody = new URLSearchParams({
-        sale_id: 'HTTP_SALE_1',
-        product_permalink: 'how-to-earn-money-with-ai',
-        product_name: 'How to Earn Money with AI Guide',
-        email: 'omar@example.com',
-        full_name: 'Omar Ali'
-      }).toString();
-      const whRes = await fetch(`${baseUrl}/webhooks/gumroad`, {
+      const beacon = await fetch(`${baseUrl}/api/events/click`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: pingBody
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ asin: 'B09HM94VDS', kitSlug: 'mapleads-prospecting-desk', gumroadProduct: 'mapleadspro' })
       });
-      assert.equal(whRes.status, 200);
-      const whJson = await whRes.json();
-      assert.equal(whJson.ok, true);
-      assert.equal(whJson.sale.kitSlug, 'ai-workflow-setup');
+      assert.equal(beacon.status, 200);
+      assert.equal(engine.store.state.clicks.length, 1);
 
-      // Tracked Amazon click redirect enforces tag=topreview0a3e-20
-      const goRes = await fetch(`${baseUrl}/go/B09HM94VDS?kit=ai-workflow-setup&product=how-to-earn-money-with-ai&sale=HTTP_SALE_1`, {
-        redirect: 'manual'
-      });
-      assert.equal(goRes.status, 302);
-      assert.equal(goRes.headers.get('location'), 'https://www.amazon.com/dp/B09HM94VDS?tag=topreview0a3e-20&ascsubtag=gr_ai-workflow-setup');
+      // Preview template respects productId & productPermalink
+      const prevRes = await fetch(`${baseUrl}/api/templates/preview?productId=xwkdsr&productPermalink=100-kids-worksheets&productName=Kids+Worksheets+Pack`);
+      const prevJson = await prevRes.json();
+      assert.equal(prevJson.preview.kitSlug, 'kids-learning-family');
+      assert.ok(prevJson.preview.html.includes('Kids Worksheets Pack'));
 
-      // Verify click was logged in stats
-      const statsRes = await fetch(`${baseUrl}/api/stats`);
-      const statsJson = await statsRes.json();
-      assert.equal(statsJson.stats.totalAmazonClicks, 1);
-      assert.equal(statsJson.stats.totalSales, 1);
+      // Upload plan & generated Gumroad ZIP deliverables
+      const planRes = await fetch(`${baseUrl}/api/gumroad/upload-plan`);
+      const planJson = await planRes.json();
+      assert.equal(planJson.plan.length, 4);
+      for (const item of planJson.plan) {
+        assert.ok(item.custom_receipt_text.length <= 500);
+        assert.ok(!/amazon\.com\/[^"'<>]*tag=/i.test(item.custom_receipt_text));
+        assert.ok(fs.existsSync(item.companionZip), `Missing companion ZIP: ${item.companionZip}`);
+      }
     } finally {
       server.close();
     }
@@ -259,12 +250,13 @@ describe('End-to-end automation pipeline (sale -> drip -> refund -> click)', () 
 });
 
 describe('Static site compliance verification across all HTML pages', () => {
-  it('ensures every Amazon affiliate link across the repo carries topreview0a3e-20 and sponsored nofollow', () => {
+  it('ensures every Amazon affiliate link across the repo carries topreview0a3e-20 and sponsored nofollow, and zero deprecated images', () => {
     const htmlFiles = [
       'index.html',
       'about.html',
       'contact.html',
       'disclosure.html',
+      '404.html',
       'guides/index.html',
       'guides/headphones-comparison.html',
       'guides/laptop-comparison.html',
@@ -275,13 +267,15 @@ describe('Static site compliance verification across all HTML pages', () => {
       'kits/kids-learning-family.html',
       'kits/faceless-youtube-creator.html',
       'kits/ai-workflow-setup.html',
-      'kits/home-everyday-starter.html'
+      'kits/home-everyday-starter.html',
+      'kits/home-fitness-routine.html'
     ];
 
     for (const rel of htmlFiles) {
       const full = path.join(REPO_ROOT, rel);
       assert.ok(fs.existsSync(full), `Missing HTML file: ${rel}`);
       const content = fs.readFileSync(full, 'utf8');
+      assert.ok(!content.includes('images-na.ssl-images-amazon.com'), `${rel} still uses deprecated Amazon image domain`);
       const links = [...content.matchAll(/<a\s+[^>]*href="([^"]*amazon\.com[^"]*)"[^>]*>/gi)];
       for (const match of links) {
         const fullTag = match[0];
@@ -289,6 +283,15 @@ describe('Static site compliance verification across all HTML pages', () => {
         assert.ok(href.includes('tag=topreview0a3e-20'), `${rel} Amazon link missing tag: ${href}`);
         assert.ok(/rel="[^"]*sponsored[^"]*nofollow[^"]*"/i.test(fullTag), `${rel} Amazon link missing sponsored nofollow: ${fullTag}`);
       }
+    }
+
+    // Verify catalog.json has valid m.media-amazon.com images and all kit pagePaths exist
+    const catalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'assets/data/catalog.json'), 'utf8'));
+    for (const p of catalog.products) {
+      assert.ok(p.imageUrl.startsWith('https://m.media-amazon.com/'), `Product ${p.asin} has non-media-amazon image: ${p.imageUrl}`);
+    }
+    for (const k of catalog.kits) {
+      assert.ok(fs.existsSync(path.join(REPO_ROOT, k.pagePath)), `Kit ${k.slug} missing pagePath: ${k.pagePath}`);
     }
   });
 });

@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contact | ZonCompare</title>
-  <meta name="description" content="Contact ZonCompare — for corrections include the page URL, the information in question and a supporting source. Located in Gulberg III, Lahore." />
+  <meta name="description" content="Contact ZonCompare with corrections, editorial questions, or partnership enquiries. We never handle payments or returns directly — those go through Amazon or the seller." />
   <link rel="canonical" href="https://zoncompare.siraliraza008.workers.dev/contact.html" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Contact | ZonCompare" />
-  <meta property="og:description" content="Corrections, partnerships and guide requests — reach the ZonCompare team in Lahore." />
+  <meta property="og:description" content="Contact ZonCompare with corrections, editorial questions, or partnership enquiries." />
   <meta name="theme-color" content="#22303f" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>★</text></svg>" />
   <link rel="stylesheet" href="assets/css/style.css" />
@@ -18,27 +18,11 @@
     "@type": "ContactPage",
     "name": "Contact ZonCompare",
     "url": "https://zoncompare.siraliraza008.workers.dev/contact.html",
-    "about": { "@id": "https://zoncompare.siraliraza008.workers.dev/#business" }
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": "https://zoncompare.siraliraza008.workers.dev/#business",
-    "name": "ZonCompare",
-    "description": "Independent buying guides and a curated collection of Amazon finds for home, work and everyday life. Based in Lahore, Pakistan.",
-    "url": "https://zoncompare.siraliraza008.workers.dev/",
-    "image": "https://zoncompare.siraliraza008.workers.dev/assets/img/hero.jpg",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Gulberg III",
-      "addressLocality": "Lahore",
-      "addressRegion": "Punjab",
-      "addressCountry": "PK"
-    },
-    "geo": { "@type": "GeoCoordinates", "latitude": 31.5163, "longitude": 74.3454 },
-    "areaServed": { "@type": "City", "name": "Lahore" }
+    "publisher": {
+      "@type": "Organization",
+      "name": "ZonCompare",
+      "url": "https://zoncompare.siraliraza008.workers.dev/"
+    }
   }
   </script>
 </head>
@@ -63,64 +47,60 @@
   <main>
     <section class="page-head">
       <div class="container">
-        <p class="eyebrow" style="color:#f5a623;">Contact &amp; location</p>
-        <h1>Questions or corrections?</h1>
-        <p>For corrections, include the page URL, the information in question and a supporting source. Please do not send order details, payment information or other sensitive data.</p>
+        <p class="eyebrow" style="color:#f5a623;">Get in touch</p>
+        <h1>Contact us</h1>
+        <p>Spotted an outdated link, want to suggest a topic, or have a partnership question? Send a note and we will get back to you.</p>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <div class="contact-grid">
-          <div class="form-card">
-            <h2>Send us a message</h2>
-            <form action="#" method="post" onsubmit="alert('Demo form — connect it to Formspree, Netlify Forms or your backend before going live.'); return false;">
+        <div class="article">
+          <h2>Editorial corrections &amp; suggestions</h2>
+          <p>ZonCompare is a static independent buying guide site. To send a message without storing personal data on an unverified form backend, prepare your note below and submit it directly via GitHub Issues or copy it to send to the ZonCompare team.</p>
+
+          <div class="builder-card" style="margin-top:20px;">
+            <form id="contact-form">
               <div class="form-group">
-                <label for="name">Your name</label>
-                <input id="name" name="name" type="text" required autocomplete="name" placeholder="Your name" />
+                <label for="contact-name">Your name</label>
+                <input id="contact-name" name="name" type="text" placeholder="Jane Doe" required />
               </div>
               <div class="form-group">
-                <label for="email">Email</label>
-                <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@yourdomain.com" />
+                <label for="contact-email">Your email</label>
+                <input id="contact-email" name="email" type="email" placeholder="jane@example.com" required />
               </div>
               <div class="form-group">
-                <label for="topic">Message</label>
-                <textarea id="topic" name="topic" rows="5" required placeholder="Correction: page URL, the information in question, and a supporting source…"></textarea>
+                <label for="contact-topic">Topic</label>
+                <select id="contact-topic" name="topic">
+                  <option value="Product link correction">Product link correction</option>
+                  <option value="Buying guide suggestion">Buying guide suggestion</option>
+                  <option value="Gumroad buyer gear kit question">Gumroad buyer gear kit question</option>
+                  <option value="Editorial or privacy question">Editorial or privacy question</option>
+                  <option value="Other">Other</option>
+                </select>
               </div>
-              <button class="btn btn-block" type="submit">Send message</button>
-              <p class="form-note">Demo form: it doesn't send anywhere yet. Wire it to a form service (Formspree/Netlify Forms) or add your public email before launch.</p>
+              <div class="form-group">
+                <label for="contact-message">Message</label>
+                <textarea id="contact-message" name="message" rows="5" placeholder="Tell us what you found or what we can improve..." required style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;"></textarea>
+              </div>
+              <div class="btn-row" style="margin-top:8px;">
+                <button class="btn" type="submit" id="contact-submit">Open prefilled GitHub issue →</button>
+                <button class="btn btn-outline" type="button" id="contact-copy">Copy message</button>
+              </div>
+              <p id="contact-status" class="form-note" role="status" aria-live="polite" style="margin-top:10px;"></p>
             </form>
-
-            <div class="disclosure-note" style="margin-top:20px;">
-              <strong>For delivery, returns, account or payment questions:</strong> contact Amazon or the seller directly. ZonCompare cannot access your orders.
-            </div>
-
-            <p class="form-note">Prefer GitHub? <a href="https://github.com/siraliraza008-cmyk/zoncompare" rel="noopener">Contact the maintainer through the project on GitHub</a> if you have repository access. The repository may be private; GitHub access is not required to read the site.</p>
           </div>
 
-          <div class="info-card">
-            <h2>ZonCompare</h2>
-            <p class="muted">The Everyday Edit · Independent buying guides · Amazon finds</p>
-            <ul class="biz-list">
-              <li><span class="ico">📍</span><div><strong>Address</strong>Gulberg III, Lahore, Punjab, Pakistan</div></li>
-              <li><span class="ico">🕐</span><div><strong>Hours</strong>Mon – Sat · 10:00 – 19:00 (PKT)</div></li>
-              <li><span class="ico">🌐</span><div><strong>Website</strong><a href="https://zoncompare.siraliraza008.workers.dev/" rel="noopener">zoncompare.siraliraza008.workers.dev</a></div></li>
-              <li><span class="ico">🐙</span><div><strong>Project</strong><a href="https://github.com/siraliraza008-cmyk/zoncompare" rel="noopener">github.com/siraliraza008-cmyk/zoncompare</a></div></li>
-            </ul>
-
-            <div class="map-wrap" style="min-height:280px;">
-              <iframe
-                src="https://www.google.com/maps?q=Gulberg%20III,%20Lahore,%20Punjab,%20Pakistan&output=embed"
-                title="Map showing ZonCompare location in Gulberg III, Lahore"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                allowfullscreen></iframe>
-            </div>
-
-            <div class="btn-row">
-              <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Gulberg+III,+Lahore,+Pakistan" rel="noopener" target="_blank">Open in Google Maps</a>
-            </div>
+          <div class="notice" style="margin-top:24px;">
+            <strong>Orders, delivery, and returns:</strong> We are not a store and do not process payments, shipping, refunds, or Amazon account changes. For order help, contact Amazon Customer Service or the specific third-party seller shown on your Amazon receipt.
           </div>
+
+          <h2>What to include when reporting an issue</h2>
+          <ul>
+            <li>The page URL where you spotted the broken link or typo.</li>
+            <li>The exact product name or Amazon ASIN if a listing changed.</li>
+            <li>A short note describing what should be updated.</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -158,5 +138,48 @@
   </footer>
 
   <script src="assets/js/main.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('contact-form');
+      var statusEl = document.getElementById('contact-status');
+      var copyBtn = document.getElementById('contact-copy');
+      if (!form) return;
+
+      function buildPayload() {
+        var name = (document.getElementById('contact-name').value || '').trim();
+        var email = (document.getElementById('contact-email').value || '').trim();
+        var topic = document.getElementById('contact-topic').value;
+        var message = (document.getElementById('contact-message').value || '').trim();
+        return {
+          title: '[ZonCompare] ' + topic,
+          body: '**From:** ' + (name || 'Reader') + ' (' + (email || 'not provided') + ')\n**Topic:** ' + topic + '\n\n' + message
+        };
+      }
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (!form.reportValidity()) return;
+        var data = buildPayload();
+        var issueUrl = 'https://github.com/PriNce1324/SirAli/issues/new?title=' + encodeURIComponent(data.title) + '&body=' + encodeURIComponent(data.body);
+        window.open(issueUrl, '_blank', 'noopener');
+        if (statusEl) statusEl.textContent = 'Opened a prefilled issue in GitHub — click "Submit new issue" there to send your note.';
+      });
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          if (!form.reportValidity()) return;
+          var data = buildPayload();
+          var text = data.title + '\n\n' + data.body;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              if (statusEl) statusEl.textContent = 'Message copied to clipboard.';
+            });
+          } else if (statusEl) {
+            statusEl.textContent = 'Clipboard unavailable in this browser.';
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

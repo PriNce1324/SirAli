@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-24T09:58:41.667Z",
+  "brand": "ZonCompare",
+  "amazonAssociateTag": "topreview0a3e-20",
+  "products": [
+    {
+      "productTitle": "MapLeads Pro — Google Maps Lead Extractor",
+      "gumroadUrl": "https://siraliraza.gumroad.com/l/mapleadspro",
+      "gumroadProductId": "ahrcxf",
+      "permalink": "mapleadspro",
+      "matchedKit": "MapLeads Pro — Prospecting & Desk Kit",
+      "redirectUrl": "https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=mapleads-prospecting-desk&product=mapleadspro&src=gumroad",
+      "staticPageUrl": "https://zoncompare.siraliraza008.workers.dev/kits/mapleads-pro-desk.html",
+      "receiptText": "Thanks for downloading MapLeads Pro! See our optional Prospecting & Desk Gear Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=mapleads-prospecting-desk&product=mapleadspro&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)",
+      "customSummary": "Includes optional companion gear checklist from ZonCompare (tag: topreview0a3e-20).",
+      "zipFile": "gumroad-products/mapleads-prospecting-desk-checklist.zip",
+      "zipBytes": 4984,
+      "htmlSource": "gumroad-products/source/mapleads-prospecting-desk-checklist/checklist.html",
+      "markdownSource": "gumroad-products/source/mapleads-prospecting-desk-checklist/checklist.md"
+    },
+    {
+      "productTitle": "Kids Worksheets Pack — 100 Printable Pages",
+      "gumroadUrl": "https://siraliraza.gumroad.com/l/100-kids-worksheets",
+      "gumroadProductId": "xwkdsr",
+      "permalink": "100-kids-worksheets",
+      "matchedKit": "Kids Learning & Family Essentials Kit",
+      "redirectUrl": "https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=kids-learning-family&product=100-kids-worksheets&src=gumroad",
+      "staticPageUrl": "https://zoncompare.siraliraza008.workers.dev/kits/kids-learning-family.html",
+      "receiptText": "Thanks for downloading our 100 Printable Kids Worksheets! See our optional Kids Learning & Family Gear Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=kids-learning-family&product=100-kids-worksheets&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)",
+      "customSummary": "Includes optional companion gear checklist from ZonCompare (tag: topreview0a3e-20).",
+      "zipFile": "gumroad-products/kids-learning-family-checklist.zip",
+      "zipBytes": 4793,
+      "htmlSource": "gumroad-products/source/kids-learning-family-checklist/checklist.html",
+      "markdownSource": "gumroad-products/source/kids-learning-family-checklist/checklist.md"
+    },
+    {
+      "productTitle": "Faceless YouTube AI Cashflow Playbook",
+      "gumroadUrl": "https://siraliraza.gumroad.com/l/youtube-automation",
+      "gumroadProductId": "lcnbda",
+      "permalink": "youtube-automation",
+      "matchedKit": "Faceless YouTube Creator Gear Kit",
+      "redirectUrl": "https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=faceless-youtube-creator&product=youtube-automation&src=gumroad",
+      "staticPageUrl": "https://zoncompare.siraliraza008.workers.dev/kits/faceless-youtube-creator.html",
+      "receiptText": "Thanks for your Faceless YouTube Playbook order! Pair it with our free Creator Gear Checklist on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=faceless-youtube-creator&product=youtube-automation&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)",
+      "customSummary": "Includes optional companion gear checklist from ZonCompare (tag: topreview0a3e-20).",
+      "zipFile": "gumroad-products/faceless-youtube-creator-checklist.zip",
+      "zipBytes": 4971,
+      "htmlSource": "gumroad-products/source/faceless-youtube-creator-checklist/checklist.html",
+      "markdownSource": "gumroad-products/source/faceless-youtube-creator-checklist/checklist.md"
+    },
+    {
+      "productTitle": "How to Earn Money with AI — 20 Websites Playbook",
+      "gumroadUrl": "https://siraliraza.gumroad.com/l/earnwithai",
+      "gumroadProductId": "fxkjdu",
+      "permalink": "earnwithai",
+      "matchedKit": "AI & Remote Workflow Desk Kit",
+      "redirectUrl": "https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=ai-workflow-setup&product=earnwithai&src=gumroad",
+      "staticPageUrl": "https://zoncompare.siraliraza008.workers.dev/kits/ai-workflow-setup.html",
+      "receiptText": "Thanks for your AI Playbook order! See our AI & Remote Workflow Desk Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=ai-workflow-setup&product=earnwithai&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)",
+      "customSummary": "Includes optional companion gear checklist from ZonCompare (tag: topreview0a3e-20).",
+      "zipFile": "gumroad-products/ai-workflow-setup-checklist.zip",
+      "zipBytes": 4913,
+      "htmlSource": "gumroad-products/source/ai-workflow-setup-checklist/checklist.html",
+      "markdownSource": "gumroad-products/source/ai-workflow-setup-checklist/checklist.md"
+    }
+  ],
+  "masterZip": "gumroad-products/zoncompare-gumroad-affiliate-starter-pack.zip"
+}

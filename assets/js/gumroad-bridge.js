@@ -6,6 +6,7 @@
 
   var STORAGE_KEY = 'zoncompare_gumroad_clicks_v1';
   var AFFILIATE_TAG = 'topreview0a3e-20';
+  var DEFAULT_SITE_BASE = 'https://zoncompare.siraliraza008.workers.dev';
 
   function sanitizeText(value, maxLen) {
     if (!value || typeof value !== 'string') return '';
@@ -104,7 +105,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     } catch (e) {}
 
-    // Non-blocking beacon to local/deployed automation server if available
+    // Non-blocking beacon to automation server if available
     if (navigator.sendBeacon) {
       try {
         var blob = new Blob([JSON.stringify(record)], { type: 'application/json' });
@@ -120,17 +121,79 @@
     }
   }
 
-  function loadCatalog() {
-    return fetch('assets/data/catalog.json', { cache: 'no-cache' })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .catch(function () { return null; });
+  function getCatalogCandidateUrls() {
+    var candidates = [];
+    // 1. Resolve relative to this script tag (works on /, /kits/, /SirAli/kits/, etc.)
+    var scripts = document.querySelectorAll('script[src*="gumroad-bridge.js"]');
+    var lastScript = scripts.length ? scripts[scripts.length - 1] : document.currentScript;
+    if (lastScript && lastScript.src) {
+      var resolved = lastScript.src.replace(/\/js\/gumroad-bridge\.js(?:[?#].*)?$/i, '/data/catalog.json');
+      if (resolved !== lastScript.src) {
+        candidates.push(resolved);
+      }
+    }
+    // 2. Path-depth fallbacks
+    var inSubdir = /\/(kits|guides)\//i.test(window.location.pathname || '');
+    if (inSubdir) {
+      candidates.push('../assets/data/catalog.json');
+      candidates.push('assets/data/catalog.json');
+    } else {
+      candidates.push('assets/data/catalog.json');
+      candidates.push('../assets/data/catalog.json');
+    }
+    // Deduplicate preserving order
+    return candidates.filter(function (item, idx, arr) { return arr.indexOf(item) === idx; });
   }
 
-  function getBaseOrigin() {
-    if (window.location && window.location.origin && window.location.origin.indexOf('http') === 0) {
-      return window.location.origin;
+  function loadCatalog() {
+    var urls = getCatalogCandidateUrls();
+    function tryNext(idx) {
+      if (idx >= urls.length) return Promise.resolve(null);
+      return fetch(urls[idx], { cache: 'no-cache' })
+        .then(function (res) {
+          if (!res.ok) return tryNext(idx + 1);
+          return res.json();
+        })
+        .catch(function () {
+          return tryNext(idx + 1);
+        });
     }
-    return 'https://zoncompare.siraliraza008.workers.dev';
+    return tryNext(0);
+  }
+
+  function getLiveSiteBase() {
+    var origin = (window.location && window.location.origin) ? window.location.origin.replace(/\/+$/, '') : '';
+    var host = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : '';
+    var isLocal = !host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.e2b.app');
+    if (origin && origin.indexOf('http') === 0 && !isLocal) {
+      return origin;
+    }
+    return DEFAULT_SITE_BASE;
+  }
+
+  var KNOWN_PRODUCTS = {
+    'mapleadspro': { kit: 'mapleads-prospecting-desk', title: 'MapLeads Pro — Google Maps Lead Extractor' },
+    'mapleads-pro': { kit: 'mapleads-prospecting-desk', title: 'MapLeads Pro — Google Maps Lead Extractor' },
+    'ahrcxf': { kit: 'mapleads-prospecting-desk', title: 'MapLeads Pro — Google Maps Lead Extractor' },
+    '100-kids-worksheets': { kit: 'kids-learning-family', title: 'Kids Worksheets Pack (100 Printable Pages)' },
+    'kids-worksheets': { kit: 'kids-learning-family', title: 'Kids Worksheets Pack (100 Printable Pages)' },
+    'xwkdsr': { kit: 'kids-learning-family', title: 'Kids Worksheets Pack (100 Printable Pages)' },
+    'youtube-automation': { kit: 'faceless-youtube-creator', title: 'Faceless YouTube AI Cashflow Playbook' },
+    'lcnbda': { kit: 'faceless-youtube-creator', title: 'Faceless YouTube AI Cashflow Playbook' },
+    'faceless-youtube-ai-cashflow': { kit: 'faceless-youtube-creator', title: 'Faceless YouTube AI Cashflow Playbook' },
+    'earnwithai': { kit: 'ai-workflow-setup', title: 'How to Earn Money with AI (20 Websites)' },
+    'fxkjdu': { kit: 'ai-workflow-setup', title: 'How to Earn Money with AI (20 Websites)' },
+    'how-to-earn-money-with-ai': { kit: 'ai-workflow-setup', title: 'How to Earn Money with AI (20 Websites)' },
+    'fitness': { kit: 'home-fitness-routine', title: 'Fitness & Wellness Guide' },
+    'workout': { kit: 'home-fitness-routine', title: 'Home Workout Plan' }
+  };
+
+  function formatProductLabel(rawProduct) {
+    if (!rawProduct) return '';
+    if (KNOWN_PRODUCTS[rawProduct]) return KNOWN_PRODUCTS[rawProduct].title;
+    return rawProduct
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
   }
 
   // ---- 1. Post-Purchase Personalized Page (kits/thank-you.html) ----
@@ -145,33 +208,19 @@
     var saleId = sanitizeText(params.get('sale') || params.get('sale_id'), 64);
     var source = sanitizeSlug(params.get('src') || params.get('source')) || 'gumroad';
 
-    // Map known Gumroad product slugs / IDs to kits if ?kit= was not explicitly set
-    var productToKitHint = {
-      'mapleadspro': 'mapleads-prospecting-desk',
-      'ahrcxf': 'mapleads-prospecting-desk',
-      '100-kids-worksheets': 'kids-learning-family',
-      'xwkdsr': 'kids-learning-family',
-      'youtube-automation': 'faceless-youtube-creator',
-      'lcnbda': 'faceless-youtube-creator',
-      'faceless-youtube-ai-cashflow': 'faceless-youtube-creator',
-      'earnwithai': 'ai-workflow-setup',
-      'fxkjdu': 'ai-workflow-setup',
-      'how-to-earn-money-with-ai': 'ai-workflow-setup',
-      'fitness': 'home-fitness-routine',
-      'workout': 'home-fitness-routine'
-    };
-
     var activeKit = null;
     if (rawKit) {
       activeKit = catalog.kits.find(function (k) { return k.slug === rawKit || k.id === rawKit; });
     }
     if (!activeKit && rawProduct) {
-      if (productToKitHint[rawProduct]) {
-        activeKit = catalog.kits.find(function (k) { return k.slug === productToKitHint[rawProduct]; });
+      if (KNOWN_PRODUCTS[rawProduct]) {
+        var hintedSlug = KNOWN_PRODUCTS[rawProduct].kit;
+        activeKit = catalog.kits.find(function (k) { return k.slug === hintedSlug; });
       } else {
-        for (var key in productToKitHint) {
+        for (var key in KNOWN_PRODUCTS) {
           if (rawProduct.indexOf(key) !== -1) {
-            activeKit = catalog.kits.find(function (k) { return k.slug === productToKitHint[key]; });
+            var slugMatch = KNOWN_PRODUCTS[key].kit;
+            activeKit = catalog.kits.find(function (k) { return k.slug === slugMatch; });
             if (activeKit) break;
           }
         }
@@ -180,6 +229,8 @@
     if (!activeKit) {
       activeKit = catalog.kits.find(function (k) { return k.slug === 'home-everyday-starter'; }) || catalog.kits[0];
     }
+
+    var friendlyProductName = formatProductLabel(rawProduct);
 
     // Personalize greeting banner
     var greetingEl = document.getElementById('buyer-greeting');
@@ -191,8 +242,8 @@
         : 'Thanks for your Gumroad purchase!';
     }
     if (subGreetingEl) {
-      if (rawProduct) {
-        subGreetingEl.textContent = 'Pair your "' + rawProduct.replace(/-/g, ' ') + '" download with the optional gear checklist below — checked against the Amazon listing before you order.';
+      if (friendlyProductName) {
+        subGreetingEl.textContent = 'Pair your "' + friendlyProductName + '" download with the optional gear checklist below — checked against the Amazon listing before you order.';
       } else {
         subGreetingEl.textContent = 'Below is your optional companion gear checklist from ZonCompare. Confirm the exact model, accessories, price, and availability directly on Amazon.';
       }
@@ -243,6 +294,9 @@
 
           var article = document.createElement('article');
           article.className = 'card';
+          article.setAttribute('data-asin', p.asin);
+          article.setAttribute('data-kit', kit.slug);
+          article.setAttribute('data-product-name', p.name);
 
           var img = document.createElement('img');
           img.className = 'card-img';
@@ -338,15 +392,15 @@
       });
     }
 
-    if (baseUrlInput && !baseUrlInput.value) {
-      baseUrlInput.value = getBaseOrigin();
+    if (baseUrlInput) {
+      baseUrlInput.value = getLiveSiteBase();
     }
 
     function updateOutputs() {
-      var base = (baseUrlInput && baseUrlInput.value.trim()) ? baseUrlInput.value.trim().replace(/\/+$/, '') : getBaseOrigin();
-      var slug = sanitizeSlug(productInput ? productInput.value : '') || 'my-gumroad-guide';
-      var pName = sanitizeText(productNameInput ? productNameInput.value : '', 80) || slug.replace(/-/g, ' ');
-      var kitSlug = sanitizeSlug(kitSelect ? kitSelect.value : '') || 'home-everyday-starter';
+      var base = (baseUrlInput && baseUrlInput.value.trim()) ? baseUrlInput.value.trim().replace(/\/+$/, '') : getLiveSiteBase();
+      var slug = sanitizeSlug(productInput ? productInput.value : '') || 'mapleadspro';
+      var pName = sanitizeText(productNameInput ? productNameInput.value : '', 80) || formatProductLabel(slug);
+      var kitSlug = sanitizeSlug(kitSelect ? kitSelect.value : '') || 'mapleads-prospecting-desk';
       var kit = catalog.kits.find(function (k) { return k.slug === kitSlug; }) || catalog.kits[0];
 
       var redirectUrl = base + '/kits/thank-you.html?kit=' + encodeURIComponent(kitSlug) + '&product=' + encodeURIComponent(slug) + '&src=gumroad';
@@ -367,12 +421,12 @@
     form.addEventListener('input', updateOutputs);
     form.addEventListener('change', updateOutputs);
 
-    // Quick preset buttons for Sir Ali's Gumroad guides
+    // Quick preset buttons for Sir Ali's live Gumroad products
     document.querySelectorAll('[data-preset-slug]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (productInput) productInput.value = btn.getAttribute('data-preset-slug') || '';
         if (productNameInput) productNameInput.value = btn.getAttribute('data-preset-name') || '';
-        if (kitSelect) kitSelect.value = btn.getAttribute('data-preset-kit') || 'faceless-youtube-creator';
+        if (kitSelect) kitSelect.value = btn.getAttribute('data-preset-kit') || 'mapleads-prospecting-desk';
         updateOutputs();
       });
     });
@@ -384,6 +438,22 @@
         if (target) copyText(target.textContent.trim(), btn);
       });
     });
+
+    // Show dashboard button only when running on the Node automation server
+    var dashLink = document.getElementById('open-dashboard-link');
+    if (dashLink && window.fetch) {
+      fetch('/api/health', { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) {
+            dashLink.style.display = 'none';
+          } else {
+            dashLink.href = '/dashboard';
+          }
+        })
+        .catch(function () {
+          dashLink.style.display = 'none';
+        });
+    }
 
     updateOutputs();
   }

@@ -270,13 +270,17 @@
             <div class="snippet-box" id="cfg-redir-default">Loading…</div>
 
             <div class="checklist-card">
-              <h3>Gumroad Account Checklist</h3>
+              <h3>Gumroad Account Checklist &amp; Live Verification</h3>
               <ul>
                 <li><strong>Step A:</strong> Open each Gumroad product → <em>Settings → Receipt / Redirect</em> → paste the matching Redirect URL above.</li>
                 <li><strong>Step B:</strong> Open <em>Settings → Advanced → Ping</em> → paste the Webhook URL and turn on <strong>Ping Signing</strong> (HMAC-SHA256).</li>
-                <li><strong>Step C:</strong> Optional — add <code>GUMROAD_ACCESS_TOKEN</code> in <code>automation/.env</code> and run <code>npm run gumroad-receipts</code> to update receipt messages via Gumroad API v2 automatically.</li>
+                <li><strong>Step C:</strong> Optional — add <code>GUMROAD_ACCESS_TOKEN</code> in <code>automation/.env</code> and run <code>npm --prefix automation run gumroad-publish -- --apply</code> to update receipts &amp; upload companion ZIPs via Gumroad API v2 automatically.</li>
                 <li><strong>Step D:</strong> Keep <code>MAIL_PROVIDER=resend</code> or <code>brevo</code> in production (with verified sender domain) so D2 and D6 follow-up emails send automatically.</li>
               </ul>
+              <div class="btn-row" style="margin-top:12px;">
+                <button class="btn btn-small" type="button" id="btn-check-live-gumroad">Verify live siraliraza.gumroad.com products</button>
+              </div>
+              <div id="live-gumroad-result" class="mini-note" style="margin-top:10px;"></div>
             </div>
           </div>
         </div>
@@ -345,9 +349,18 @@
       }
 
       async function loadConfig() {
-        const data = await fetchJson('/api/config');
+        const [data, linksData] = await Promise.all([
+          fetchJson('/api/config'),
+          fetchJson('/api/links')
+        ]);
         if (!data.ok) return;
         const cfg = data.config;
+        window._kitFirstAsin = {};
+        if (linksData.ok && Array.isArray(linksData.kits)) {
+          for (const k of linksData.kits) {
+            window._kitFirstAsin[k.kitSlug] = (k.products && k.products[0] && k.products[0].asin) || 'B09HM94VDS';
+          }
+        }
         document.getElementById('aff-tag').textContent = cfg.amazonAssociateTag;
         document.getElementById('mail-mode').textContent = cfg.mail.provider;
 
@@ -388,7 +401,9 @@
         if (!sales.length) {
           salesTbody.innerHTML = '<tr><td colspan="3" class="muted">No sales yet — simulate one above!</td></tr>';
         } else {
-          salesTbody.innerHTML = sales.map(sale => `
+          salesTbody.innerHTML = sales.map(sale => {
+            const firstAsin = (window._kitFirstAsin && window._kitFirstAsin[sale.kitSlug]) || 'B09HM94VDS';
+            return `
             <tr>
               <td>
                 <strong>${esc(sale.fullName || 'Buyer')}</strong><br>
@@ -402,10 +417,11 @@
               </td>
               <td>
                 <a href="${esc(sale.redirectUrl)}" target="_blank" rel="noopener" style="font-weight:700;">Buyer page ↗</a><br>
-                <a href="/go/B09XS7JWHH?kit=${encodeURIComponent(sale.kitSlug)}&product=${encodeURIComponent(sale.productPermalink)}&sale=${encodeURIComponent(sale.saleId)}" target="_blank" rel="noopener" style="font-weight:700;">Test Amazon click ↗</a>
+                <a href="/go/${esc(firstAsin)}?kit=${encodeURIComponent(sale.kitSlug)}&product=${encodeURIComponent(sale.productPermalink)}&sale=${encodeURIComponent(sale.saleId)}" target="_blank" rel="noopener" style="font-weight:700;">Test Amazon click (${esc(firstAsin)}) ↗</a>
                 ${!sale.refunded ? `<br><button class="copy-btn" type="button" data-refund-sale="${esc(sale.saleId)}" style="margin-top:6px;color:#b91c1c;">Simulate refund</button>` : ''}
               </td>
-            </tr>`).join('');
+            </tr>`;
+          }).join('');
 
           salesTbody.querySelectorAll('[data-refund-sale]').forEach(btn => {
             btn.addEventListener('click', async () => {
@@ -455,17 +471,24 @@
 
       async function loadEmailPreview() {
         const selProd = document.getElementById('preview-product');
-        const prodMap = {
+        const productsByRule = {
           'mapleadspro': 'MapLeads Pro — Google Maps Lead Extractor',
           '100-kids-worksheets': 'Kids Worksheets Pack — 100 Printable Pages',
           'youtube-automation': 'Faceless YouTube AI Cashflow Playbook',
           'earnwithai': 'How to Earn Money with AI — 20 Websites Playbook',
           'home-reset-planner': 'Home Reset Digital Planner'
         };
+        const ruleByPermalink = {
+          'mapleadspro': 'ahrcxf',
+          '100-kids-worksheets': 'xwkdsr',
+          'youtube-automation': 'lcnbda',
+          'earnwithai': 'fxkjdu'
+        };
         const permalink = selProd.value;
         const step = document.getElementById('preview-step').value;
         const qs = new URLSearchParams({
-          productName: prodMap[permalink] || permalink,
+          productId: ruleByPermalink[permalink] || '',
+          productName: productsByRule[permalink] || permalink,
           productPermalink: permalink,
           fullName: 'Alex Khan',
           email: 'alex@example.com',
@@ -529,6 +552,20 @@
       document.getElementById('btn-refresh').addEventListener('click', refreshAll);
       document.getElementById('preview-product').addEventListener('change', loadEmailPreview);
       document.getElementById('preview-step').addEventListener('change', loadEmailPreview);
+
+      document.getElementById('btn-check-live-gumroad').addEventListener('click', async () => {
+        const out = document.getElementById('live-gumroad-result');
+        out.textContent = 'Checking live siraliraza.gumroad.com/l/<slug>.json endpoints...';
+        const res = await fetchJson('/api/gumroad/live-check');
+        if (!res.ok || !Array.isArray(res.products)) {
+          out.textContent = 'Live check failed.';
+          return;
+        }
+        out.innerHTML = res.products.map(p => p.ok
+          ? `<div>✓ <strong>${esc(p.liveName || p.permalink)}</strong> (${esc(p.priceFormatted)}) → ${esc(p.matchedKit)}</div>`
+          : `<div>✗ <strong>${esc(p.permalink)}</strong>: ${esc(p.error)}</div>`
+        ).join('');
+      });
 
       document.querySelectorAll('[data-copy]').forEach(btn => {
         btn.addEventListener('click', () => {

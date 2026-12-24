@@ -1,198 +1,253 @@
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
+import tls from 'node:tls';
+import crypto from 'node:crypto';
 
 /**
- * Pluggable email delivery adapters with zero external dependencies:
- *  - outbox (default): writes rendered .html, .txt, and .json previews into data/outbox/
- *  - resend: sends via https://api.resend.com/emails
- *  - brevo: sends via https://api.brevo.com/v3/smtp/email
- *  - smtp: sends via standard SMTP (STARTTLS on 587 or implicit TLS on 465)
+ * Sends transactional email using Resend, Brevo, SMTP (with STARTTLS / implicit TLS),
+ * or local outbox mode (writes .html + .json files to automation/data/outbox/).
  */
-export async function sendEmail(message, config, options = {}) {
-  const fetchImpl = options.fetchImpl || globalThis.fetch;
-  const provider = (config.mail?.provider || 'outbox').toLowerCase();
-
-  if (provider === 'resend') {
-    return sendViaResend(message, config, fetchImpl);
+export class Mailer {
+  constructor(config, outboxDir) {
+    this.config = config;
+    this.outboxDir = outboxDir;
+    fs.mkdirSync(this.outboxDir, { recursive: true });
   }
-  if (provider === 'brevo') {
-    return sendViaBrevo(message, config, fetchImpl);
+
+  async send({ to, subject, html, text, replyTo = '', headers = {} }) {
+    const provider = this.config.mail.provider;
+    if (provider === 'resend') {
+      return this.sendViaResend({ to, subject, html, text, replyTo, headers });
+    }
+    if (provider === 'brevo') {
+      return this.sendViaBrevo({ to, subject, html, text, replyTo });
+    }
+    if (provider === 'smtp') {
+      return this.sendViaSmtp({ to, subject, html, text, replyTo });
+    }
+    return this.sendViaOutbox({ to, subject, html, text });
   }
-  if (provider === 'smtp') {
-    return sendViaSmtp(message, config);
+
+  async sendViaOutbox({ to, subject, html, text }) {
+    const id = `msg_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    const safeTo = String(to || 'unknown').replace(/[^a-z0-9@._-]/gi, '_');
+    const htmlPath = path.join(this.outboxDir, `${id}_${safeTo}.html`);
+    const jsonPath = path.join(this.outboxDir, `${id}_${safeTo}.json`);
+    const meta = {
+      id,
+      provider: 'outbox',
+      to,
+      from: this.config.mail.fromEmail,
+      subject,
+      sentAt: new Date().toISOString(),
+      htmlPath
+    };
+    fs.writeFileSync(htmlPath, html, 'utf8');
+    fs.writeFileSync(jsonPath, JSON.stringify({ ...meta, text }, null, 2), 'utf8');
+    return { ok: true, id, provider: 'outbox', htmlPath };
   }
-  return sendViaOutbox(message, config, options.outboxDir);
-}
 
-function sendViaOutbox(message, config, customOutboxDir) {
-  const outboxDir = customOutboxDir || path.join(config.dataDir, 'outbox');
-  fs.mkdirSync(outboxDir, { recursive: true });
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const safeTo = String(message.to || 'buyer').replace(/[^a-z0-9@._-]/gi, '_');
-  const safeStep = String(message.step || 'email').replace(/[^a-z0-9_-]/gi, '_');
-  const baseName = `${stamp}_${safeStep}_${safeTo}`;
-
-  const htmlPath = path.join(outboxDir, `${baseName}.html`);
-  const txtPath = path.join(outboxDir, `${baseName}.txt`);
-  const metaPath = path.join(outboxDir, `${baseName}.json`);
-
-  fs.writeFileSync(htmlPath, message.html, 'utf8');
-  fs.writeFileSync(txtPath, message.text, 'utf8');
-  fs.writeFileSync(
-    metaPath,
-    JSON.stringify(
-      {
-        id: baseName,
-        sentAt: new Date().toISOString(),
-        provider: 'outbox',
-        from: config.mail.fromEmail,
-        to: message.to,
-        subject: message.subject,
-        step: message.step,
-        meta: message.meta,
-        htmlFile: htmlPath,
-        txtFile: txtPath
+  async sendViaResend({ to, subject, html, text, replyTo, headers }) {
+    const apiKey = this.config.mail.resendApiKey;
+    if (!apiKey) {
+      throw new Error('MAIL_PROVIDER=resend requires RESEND_API_KEY in automation/.env');
+    }
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
       },
-      null,
-      2
-    ),
-    'utf8'
-  );
-
-  return {
-    provider: 'outbox',
-    delivered: true,
-    id: baseName,
-    htmlFile: htmlPath,
-    txtFile: txtPath
-  };
-}
-
-async function sendViaResend(message, config, fetchImpl) {
-  if (!config.mail.resendApiKey) {
-    throw new Error('MAIL_PROVIDER=resend requires RESEND_API_KEY.');
+      body: JSON.stringify({
+        from: this.config.mail.fromEmail,
+        to: [to],
+        reply_to: replyTo || this.config.mail.replyTo || undefined,
+        subject,
+        html,
+        text,
+        headers
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(`Resend API error (${res.status}): ${data.message || res.statusText}`);
+    }
+    return { ok: true, id: data.id || '', provider: 'resend' };
   }
-  const res = await fetchImpl('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${config.mail.resendApiKey}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      from: config.mail.fromEmail,
-      to: [message.to],
-      reply_to: config.mail.replyTo || undefined,
-      subject: message.subject,
-      html: message.html,
-      text: message.text
-    })
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Resend error (${res.status}): ${JSON.stringify(body)}`);
-  return { provider: 'resend', delivered: true, id: body.id || '' };
-}
 
-async function sendViaBrevo(message, config, fetchImpl) {
-  if (!config.mail.brevoApiKey) {
-    throw new Error('MAIL_PROVIDER=brevo requires BREVO_API_KEY.');
+  async sendViaBrevo({ to, subject, html, text, replyTo }) {
+    const apiKey = this.config.mail.brevoApiKey;
+    if (!apiKey) {
+      throw new Error('MAIL_PROVIDER=brevo requires BREVO_API_KEY in automation/.env');
+    }
+    const parsedFrom = parseEmailAddress(this.config.mail.fromEmail);
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        sender: { name: parsedFrom.name, email: parsedFrom.email },
+        replyTo: (replyTo || this.config.mail.replyTo) ? parseEmailAddress(replyTo || this.config.mail.replyTo) : undefined,
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+        textContent: text
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(`Brevo API error (${res.status}): ${data.message || res.statusText}`);
+    }
+    return { ok: true, id: data.messageId || '', provider: 'brevo' };
   }
-  const fromMatch = String(config.mail.fromEmail).match(/^(.*)<([^>]+)>$/);
-  const sender = fromMatch
-    ? { name: fromMatch[1].trim() || 'ZonCompare', email: fromMatch[2].trim() }
-    : { name: 'ZonCompare', email: config.mail.fromEmail };
 
-  const res = await fetchImpl('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: {
-      'api-key': config.mail.brevoApiKey,
-      'Content-Type': 'application/json',
-      Accept: 'application/json'
-    },
-    body: JSON.stringify({
-      sender,
-      to: [{ email: message.to }],
-      replyTo: config.mail.replyTo ? { email: config.mail.replyTo } : undefined,
-      subject: message.subject,
-      htmlContent: message.html,
-      textContent: message.text
-    })
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Brevo error (${res.status}): ${JSON.stringify(body)}`);
-  return { provider: 'brevo', delivered: true, id: body.messageId || '' };
-}
+  async sendViaSmtp({ to, subject, html, text, replyTo, headers = {} }) {
+    const { smtpHost, smtpPort, smtpUser, smtpPass, fromEmail } = this.config.mail;
+    if (!smtpHost) {
+      throw new Error('MAIL_PROVIDER=smtp requires SMTP_HOST in automation/.env');
+    }
 
-// Minimal built-in SMTP sender (implicit TLS 465 or plain/STARTTLS 587)
-async function sendViaSmtp(message, config) {
-  const { smtpHost, smtpPort, smtpUser, smtpPass, fromEmail } = config.mail;
-  if (!smtpHost) throw new Error('MAIL_PROVIDER=smtp requires SMTP_HOST.');
+    const senderAddr = parseEmailAddress(fromEmail).email;
+    const replyAddr = replyTo || this.config.mail.replyTo || senderAddr;
+    const boundary = `zc_${crypto.randomBytes(12).toString('hex')}`;
+    const unsubUrl = headers?.Unsubscribe || headers?.['List-Unsubscribe'] || '';
 
-  const tls = await import('node:tls');
-  const socket = smtpPort === 465
-    ? tls.connect({ host: smtpHost, port: smtpPort, servername: smtpHost })
-    : net.createConnection({ host: smtpHost, port: smtpPort });
-
-  const fromAddr = (String(fromEmail).match(/<([^>]+)>/) || [null, fromEmail])[1].trim();
-  const b64User = Buffer.from(smtpUser || '').toString('base64');
-  const b64Pass = Buffer.from(smtpPass || '').toString('base64');
-  const boundary = `zc_${Date.now()}_${Math.random().toString(16).slice(2)}`;
-
-  const mime = [
-    `From: ${fromEmail}`,
-    `To: ${message.to}`,
-    `Subject: ${message.subject}`,
-    'MIME-Version: 1.0',
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
-    '',
-    `--${boundary}`,
-    'Content-Type: text/plain; charset=utf-8',
-    '',
-    message.text,
-    `--${boundary}`,
-    'Content-Type: text/html; charset=utf-8',
-    '',
-    message.html,
-    `--${boundary}--`,
-    ''
-  ].join('\r\n');
-
-  return new Promise((resolve, reject) => {
-    let buffer = '';
-    const commands = [
-      'EHLO zoncompare.local',
-      ...(smtpUser && smtpPass ? ['AUTH LOGIN', b64User, b64Pass] : []),
-      `MAIL FROM:<${fromAddr}>`,
-      `RCPT TO:<${message.to}>`,
-      'DATA',
-      `${mime}\r\n.`,
-      'QUIT'
+    const mimeLines = [
+      `From: ${fromEmail}`,
+      `To: ${to}`,
+      `Reply-To: ${replyAddr}`,
+      `Subject: ${subject}`,
+      `MIME-Version: 1.0`,
+      `Content-Type: multipart/alternative; boundary="${boundary}"`
     ];
-    let idx = 0;
+    if (unsubUrl) {
+      mimeLines.push(`List-Unsubscribe: <${unsubUrl}>`);
+    }
+    mimeLines.push(
+      '',
+      `--${boundary}`,
+      'Content-Type: text/plain; charset=utf-8',
+      '',
+      text || '',
+      `--${boundary}`,
+      'Content-Type: text/html; charset=utf-8',
+      '',
+      html || '',
+      `--${boundary}--`
+    );
+    const rawMessage = mimeLines.join('\r\n').replace(/^\./gm, '..');
 
-    const fail = (err) => {
-      socket.destroy();
-      reject(err instanceof Error ? err : new Error(String(err)));
+    let socket = await connectSmtpSocket(smtpHost, smtpPort);
+    let buf = '';
+
+    const readReply = () => new Promise((resolve, reject) => {
+      const onData = (chunk) => {
+        buf += chunk.toString('utf8');
+        // Wait for a complete SMTP reply (final line: "NNN <text>\r\n", not "NNN-<text>")
+        const lines = buf.split(/\r?\n/).filter((l) => l.length > 0);
+        if (!lines.length) return;
+        const last = lines[lines.length - 1];
+        const m = last.match(/^(\d{3})\s/);
+        if (!m) return;
+        const code = Number(m[1]);
+        const full = buf;
+        buf = '';
+        socket.off('data', onData);
+        socket.off('error', onErr);
+        resolve({ code, message: full, lines });
+      };
+      const onErr = (err) => {
+        socket.off('data', onData);
+        reject(err);
+      };
+      socket.on('data', onData);
+      socket.once('error', onErr);
+    });
+
+    const sendCmd = async (cmd) => {
+      socket.write(`${cmd}\r\n`);
+      return readReply();
     };
 
-    socket.setEncoding('utf8');
-    socket.setTimeout(15000, () => fail(new Error('SMTP timeout')));
-    socket.on('error', fail);
-    socket.on('data', (chunk) => {
-      buffer += chunk;
-      const lines = buffer.split('\r\n').filter(Boolean);
-      const last = lines[lines.length - 1] || '';
-      if (/^\d{3} /.test(last)) {
-        const code = Number(last.slice(0, 3));
-        buffer = '';
-        if (code >= 400) return fail(new Error(`SMTP server error: ${last}`));
-        if (idx < commands.length) {
-          socket.write(commands[idx++] + '\r\n');
-        } else {
-          socket.end();
-          resolve({ provider: 'smtp', delivered: true, id: `smtp-${Date.now()}` });
-        }
+    try {
+      const greeting = await readReply();
+      if (greeting.code !== 220) {
+        throw new Error(`SMTP greeting failed: ${greeting.message.trim()}`);
       }
-    });
+
+      let ehlo = await sendCmd('EHLO zoncompare.local');
+      const supportsStartTls = ehlo.lines.some((l) => /STARTTLS/i.test(l));
+
+      // Upgrade plaintext connection on port 587 (or any server advertising STARTTLS)
+      if (supportsStartTls && !(socket instanceof tls.TLSSocket)) {
+        const tlsReply = await sendCmd('STARTTLS');
+        if (tlsReply.code !== 220) {
+          throw new Error(`SMTP STARTTLS failed: ${tlsReply.message.trim()}`);
+        }
+        socket.removeAllListeners('data');
+        socket.removeAllListeners('error');
+        buf = '';
+        socket = await new Promise((resolve, reject) => {
+          const upgraded = tls.connect({ socket, servername: smtpHost, rejectUnauthorized: true }, () => resolve(upgraded));
+          upgraded.once('error', reject);
+        });
+        ehlo = await sendCmd('EHLO zoncompare.local');
+      }
+
+      if (smtpUser && smtpPass) {
+        const auth = await sendCmd('AUTH LOGIN');
+        if (auth.code !== 334) throw new Error(`SMTP AUTH rejected: ${auth.message.trim()}`);
+        const u = await sendCmd(Buffer.from(smtpUser, 'utf8').toString('base64'));
+        if (u.code !== 334) throw new Error(`SMTP user rejected: ${u.message.trim()}`);
+        const p = await sendCmd(Buffer.from(smtpPass, 'utf8').toString('base64'));
+        if (p.code !== 235) throw new Error(`SMTP auth failed: ${p.message.trim()}`);
+      }
+
+      const mf = await sendCmd(`MAIL FROM:<${senderAddr}>`);
+      if (mf.code !== 250) throw new Error(`SMTP MAIL FROM failed: ${mf.message.trim()}`);
+
+      const rcpt = await sendCmd(`RCPT TO:<${to}>`);
+      if (rcpt.code !== 250 && rcpt.code !== 251) throw new Error(`SMTP RCPT TO failed: ${rcpt.message.trim()}`);
+
+      const dataStart = await sendCmd('DATA');
+      if (dataStart.code !== 354) throw new Error(`SMTP DATA failed: ${dataStart.message.trim()}`);
+
+      socket.write(`${rawMessage}\r\n.\r\n`);
+      const sent = await readReply();
+      if (sent.code !== 250) throw new Error(`SMTP message rejected: ${sent.message.trim()}`);
+
+      await sendCmd('QUIT').catch(() => {});
+      socket.end();
+      return { ok: true, id: `smtp_${Date.now()}`, provider: 'smtp' };
+    } catch (err) {
+      socket.destroy();
+      throw err;
+    }
+  }
+}
+
+function connectSmtpSocket(host, port) {
+  return new Promise((resolve, reject) => {
+    if (port === 465) {
+      const s = tls.connect({ host, port, servername: host, rejectUnauthorized: true }, () => resolve(s));
+      s.setTimeout(15_000, () => { s.destroy(); reject(new Error('SMTP TLS connection timed out')); });
+      s.once('error', reject);
+      return;
+    }
+    const s = net.connect({ host, port }, () => resolve(s));
+    s.setTimeout(15_000, () => { s.destroy(); reject(new Error('SMTP connection timed out')); });
+    s.once('error', reject);
   });
+}
+
+function parseEmailAddress(input) {
+  const str = String(input || '').trim();
+  const match = str.match(/^(.*?)<([^>]+)>$/);
+  if (match) {
+    return { name: match[1].trim() || 'ZonCompare', email: match[2].trim() };
+  }
+  return { name: 'ZonCompare', email: str || 'noreply@zoncompare.siraliraza008.workers.dev' };
 }
