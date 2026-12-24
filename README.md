@@ -29,6 +29,14 @@ Catalog (workers.dev)   Amazon (tag: topreview0a3e-20)
 | `guides/headphones-comparison.html` | Guide: over-ear vs on-ear vs earbuds vs speakers |
 | `guides/laptop-comparison.html` | Guide: Windows vs Chromebook vs MacBook |
 | `guides/fitness-equipment-comparison.html` | Guide: bands vs dumbbells vs kettlebells vs wearables |
+| `kits/index.html` | **Buyer Gear Kits hub + interactive Gumroad redirect & receipt builder** |
+| `kits/thank-you.html` | **Dynamic post-purchase landing page** for Gumroad buyers |
+| `kits/faceless-youtube-creator.html` | Companion gear kit for Faceless YouTube & creator guides |
+| `kits/ai-workflow-setup.html` | Companion gear kit for AI & remote workflow guides |
+| `kits/home-everyday-starter.html` | Default companion gear kit for general buyers |
+| `assets/data/catalog.json` | Verified ASIN catalog & Gumroad → gear kit mappings (`tag=topreview0a3e-20`) |
+| `automation/` | **Zero-dependency Node.js Gumroad webhook, API v2 client, 3-email drip & live dashboard (`/dashboard`)** |
+| `docs/GUMROAD-AMAZON-AUTOMATION.md` | **Step-by-step Gumroad → Amazon affiliate automation playbook** |
 | `about.html` | Who we are, how we work, editorial standards |
 | `contact.html` | **Contact + embedded Google Map** (NAP consistency) |
 | `disclosure.html` | Affiliate disclosure — mirrors the live site's wording |

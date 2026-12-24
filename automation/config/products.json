@@ -1,0 +1,141 @@
+{
+  "brand": "ZonCompare",
+  "amazonAssociateTag": "topreview0a3e-20",
+  "siteBaseUrl": "https://zoncompare.siraliraza008.workers.dev",
+  "defaultKitSlug": "home-everyday-starter",
+  "gumroad": {
+    "sellerUsername": "siraliraza",
+    "shopUrl": "https://siraliraza.gumroad.com/",
+    "webhookPath": "/webhooks/gumroad",
+    "expectedSellerId": "",
+    "verifyWithApi": false,
+    "signatureToleranceSeconds": 300,
+    "autoSuppressOnRefundOrDispute": true
+  },
+  "compliance": {
+    "allowDirectAmazonLinksInEmail": false,
+    "requireDisclosureOnPages": true,
+    "requireSponsoredNofollow": true,
+    "noLivePriceClaims": true
+  },
+  "productRules": [
+    {
+      "id": "mapleads-pro",
+      "label": "MapLeads Pro — Google Maps Lead Extractor ($2)",
+      "enabled": true,
+      "gumroadUrl": "https://siraliraza.gumroad.com/l/mapleadspro",
+      "priceUsd": 2,
+      "match": {
+        "productIds": ["ahrcxf"],
+        "permalinks": ["mapleadspro", "mapleads-pro", "google-maps-lead-extractor"],
+        "keywords": ["mapleads", "lead extractor", "google maps", "prospecting", "b2b sales", "appointment setter", "local seo", "lead list", "csv leads"]
+      },
+      "kitSlug": "mapleads-prospecting-desk",
+      "guidePath": "guides/laptop-comparison.html",
+      "guideTitle": "Laptop comparison: choosing the right type",
+      "receiptCta": "Thanks for downloading MapLeads Pro! See our optional Prospecting & Desk Gear Kit on ZonCompare: {{redirectUrl}} (As an Amazon Associate we earn from qualifying purchases.)",
+      "welcomeTip": "Run your first Chrome Google Maps extraction, export to CSV, and open the file in Google Sheets or Excel — a comfortable mouse and clear call audio make daily outreach far smoother."
+    },
+    {
+      "id": "kids-worksheets-pack",
+      "label": "Kids Worksheets Pack — 100 Printable Pages ($1+)",
+      "enabled": true,
+      "gumroadUrl": "https://siraliraza.gumroad.com/l/100-kids-worksheets",
+      "priceUsd": 1,
+      "match": {
+        "productIds": ["xwkdsr"],
+        "permalinks": ["100-kids-worksheets", "kids-worksheets", "kids-learning", "printable-worksheets"],
+        "keywords": ["worksheet", "worksheets", "kids", "kindergarten", "prek", "scissor skills", "tracing", "preschool", "homeschool", "printable pages"]
+      },
+      "kitSlug": "kids-learning-family",
+      "guidePath": "guides/index.html",
+      "guideTitle": "ZonCompare buying guides",
+      "receiptCta": "Thanks for downloading our 100 Printable Kids Worksheets! See our optional Kids Learning & Family Gear Kit on ZonCompare: {{redirectUrl}} (As an Amazon Associate we earn from qualifying purchases.)",
+      "welcomeTip": "Print one page per day at 100% scale (A4 or US Letter) and pop a few favorites into sheet protectors or a dry-erase folder so children can practice tracing and counting again and again."
+    },
+    {
+      "id": "faceless-youtube-ai-cashflow",
+      "label": "Faceless YouTube AI Cashflow Playbook ($5)",
+      "enabled": true,
+      "gumroadUrl": "https://siraliraza.gumroad.com/l/youtube-automation",
+      "priceUsd": 5,
+      "match": {
+        "productIds": ["lcnbda"],
+        "permalinks": ["youtube-automation", "faceless-youtube-ai-cashflow", "faceless-youtube-creator", "faceless-youtube-ai-cashflow-playbook"],
+        "keywords": ["youtube", "faceless", "video", "creator", "channel", "cashflow", "content creator"]
+      },
+      "kitSlug": "faceless-youtube-creator",
+      "guidePath": "guides/headphones-comparison.html",
+      "guideTitle": "Headphones comparison: choosing the right type",
+      "receiptCta": "Thanks for your Faceless YouTube Playbook order! Pair it with our free Creator Gear Checklist on ZonCompare: {{redirectUrl}} (As an Amazon Associate we earn from qualifying purchases.)",
+      "welcomeTip": "Start by setting up a simple audio and editing workspace so every script turns into clean, consistent videos without tech friction."
+    },
+    {
+      "id": "how-to-earn-money-with-ai",
+      "label": "How to Earn Money with AI — 20 Websites Playbook ($6)",
+      "enabled": true,
+      "gumroadUrl": "https://siraliraza.gumroad.com/l/earnwithai",
+      "priceUsd": 6,
+      "match": {
+        "productIds": ["fxkjdu"],
+        "permalinks": ["earnwithai", "how-to-earn-money-with-ai", "earn-money-ai", "sell-digital-products"],
+        "keywords": ["earn money", "ai", "chatgpt", "prompt", "freelance", "workflow", "passive income", "online business", "digital products", "20 websites"]
+      },
+      "kitSlug": "ai-workflow-setup",
+      "guidePath": "guides/laptop-comparison.html",
+      "guideTitle": "Laptop comparison: choosing the right type",
+      "receiptCta": "Thanks for your AI Playbook order! See our AI & Remote Workflow Desk Kit on ZonCompare: {{redirectUrl}} (As an Amazon Associate we earn from qualifying purchases.)",
+      "welcomeTip": "Block 30 focused minutes to run the first AI workflow in your guide, and keep your desk setup quiet and distraction-free."
+    },
+    {
+      "id": "fitness-wellness-guides",
+      "label": "Fitness & Wellness Guides",
+      "enabled": true,
+      "match": {
+        "productIds": [],
+        "permalinks": ["fitness", "workout", "habit", "wellness", "meal-plan"],
+        "keywords": ["fitness", "workout", "gym", "exercise", "muscle", "weight loss", "wellness", "habit tracker", "meal plan"]
+      },
+      "kitSlug": "home-fitness-routine",
+      "guidePath": "guides/fitness-equipment-comparison.html",
+      "guideTitle": "Home fitness gear: choosing the right type",
+      "receiptCta": "Thanks for your purchase! Explore our companion Home Fitness Gear Checklist on ZonCompare: {{redirectUrl}} (As an Amazon Associate we earn from qualifying purchases.)",
+      "welcomeTip": "Pick the smallest equipment upgrade that removes friction from your daily routine — consistency beats complicated gear."
+    },
+    {
+      "id": "audio-focus-guides",
+      "label": "Audio, Study & Deep-Work Guides",
+      "enabled": true,
+      "match": {
+        "productIds": [],
+        "permalinks": ["study", "focus", "audio", "productivity", "writing"],
+        "keywords": ["study", "focus", "headphones", "music", "podcast", "writing", "deep work", "productivity"]
+      },
+      "kitSlug": "faceless-youtube-creator",
+      "guidePath": "guides/headphones-comparison.html",
+      "guideTitle": "Headphones comparison: choosing the right type",
+      "receiptCta": "Thanks for your order! Check out our Audio & Deep-Work Setup picks on ZonCompare: {{redirectUrl}} (As an Amazon Associate we earn from qualifying purchases.)",
+      "welcomeTip": "Good audio isolation and a distraction-free desk make it far easier to follow through on what you just learned."
+    }
+  ],
+  "emailSequence": [
+    {
+      "step": "welcome",
+      "dayOffset": 0,
+      "delayMinutes": 0,
+      "subject": "Thanks for your {{productName}} order — plus your companion gear checklist"
+    },
+    {
+      "step": "setup-tip",
+      "dayOffset": 2,
+      "delayMinutes": 2880,
+      "subject": "Quick tip for {{productName}} (+ our independent buying guide)"
+    },
+    {
+      "step": "buying-reminder",
+      "dayOffset": 6,
+      "delayMinutes": 8640,
+      "subject": "Still setting up? Compare types first with ZonCompare's free checklist"
+    }
+  ]
+}

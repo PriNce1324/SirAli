@@ -1,0 +1,8 @@
+# Local secrets & runtime state (never commit tokens or buyer PII)
+.env
+.env.local
+automation/data/
+automation/node_modules/
+node_modules/
+.DS_Store
+*.log
