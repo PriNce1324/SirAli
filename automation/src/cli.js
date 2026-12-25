@@ -4,6 +4,7 @@ import { loadConfig } from './config.js';
 import { GumroadAmazonAutomation } from './engine.js';
 import { GumroadClient } from './gumroad.js';
 import { loadCatalog, resolveKitForGumroadSale } from './kits.js';
+import { buildGumroadCatalogBundles } from './gumroad-catalogs.js';
 import { createAutomationServer } from './server.js';
 
 function getArg(flag, fallback = '') {
@@ -250,6 +251,66 @@ async function main() {
     for (const resource of resources) {
       const res = await client.registerResourceSubscription(resource, webhookUrl);
       console.log(`Registered Gumroad ${resource} ping -> ${webhookUrl}:`, res.success ? 'OK' : res);
+    }
+    return;
+  }
+
+  if (cmd === 'build-gumroad-catalogs') {
+    const built = buildGumroadCatalogBundles(config, catalog);
+    console.log(`\nBuilt ${built.length} Every-Product Gumroad Digital Catalog ZIPs in gumroad-products/catalogs/:\n`);
+    for (const c of built) {
+      console.log(`  ✓ ${c.zipRelPath} (${c.productCount} products, ${c.zipBytes} bytes)`);
+      console.log(`    Title:     ${c.title}`);
+      console.log(`    Permalink: https://siraliraza.gumroad.com/l/${c.permalink}\n`);
+    }
+    return;
+  }
+
+  if (cmd === 'gumroad-create-catalogs') {
+    const apply = hasFlag('--apply');
+    const built = buildGumroadCatalogBundles(config, catalog);
+    console.log(`\n🛍️  Gumroad API v2 — ${apply ? 'CREATING & UPLOADING' : 'DRY-RUN'} Every-Product Catalogs (${built.length} bundles)\n`);
+    if (!apply) {
+      for (const c of built) {
+        console.log(`- ${c.title}`);
+        console.log(`  Permalink: /l/${c.permalink}`);
+        console.log(`  Price:     $${(c.priceCents / 100).toFixed(0)}+ (pay what you want)`);
+        console.log(`  Products:  ${c.productCount}`);
+        console.log(`  ZIP File:  ${c.zipRelPath}`);
+      }
+      console.log('\nPass --apply with GUMROAD_ACCESS_TOKEN set in automation/.env to publish directly to siraliraza.gumroad.com.');
+      return;
+    }
+
+    const client = new GumroadClient(config.gumroad.accessToken);
+    const existing = await client.listProducts();
+    const bySlug = new Map((existing.products || []).map((p) => [p.custom_permalink || p.permalink, p]));
+
+    for (const c of built) {
+      const found = bySlug.get(c.permalink);
+      if (found) {
+        console.log(`✓ Already exists on Gumroad: ${found.name} (id: ${found.id})`);
+        const uploaded = await client.uploadLocalFile(c.zipPath);
+        console.log(`  ✓ Uploaded updated catalog ZIP (${uploaded.filename}, ${uploaded.size} bytes): ${uploaded.fileUrl}`);
+        continue;
+      }
+      const created = await client.createProduct({
+        name: c.title,
+        description: c.gumroadDescription,
+        customPermalink: c.permalink,
+        priceCents: c.priceCents,
+        customizablePrice: c.customizablePrice,
+        suggestedPriceCents: c.suggestedPriceCents,
+        customSummary: c.customSummary,
+        tags: c.tags,
+        draft: false
+      });
+      const prodId = created.product?.id || '';
+      console.log(`✓ Created on Gumroad: ${c.title} (id: ${prodId})`);
+      if (prodId && fs.existsSync(c.zipPath)) {
+        const uploaded = await client.uploadLocalFile(c.zipPath);
+        console.log(`  ✓ Uploaded catalog ZIP (${uploaded.filename}): ${uploaded.fileUrl}`);
+      }
     }
     return;
   }

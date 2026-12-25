@@ -243,6 +243,25 @@ describe('Bug fixes: multi-purchase refunds, dispute_won, upload plan, and serve
         assert.ok(!/amazon\.com\/[^"'<>]*tag=/i.test(item.custom_receipt_text));
         assert.ok(fs.existsSync(item.companionZip), `Missing companion ZIP: ${item.companionZip}`);
       }
+
+      // All 20 products catalog API + compliant live-price endpoint + Gumroad every-product catalogs
+      const allCatRes = await fetch(`${baseUrl}/api/catalog/all`);
+      const allCatJson = await allCatRes.json();
+      assert.equal(allCatJson.ok, true);
+      assert.equal(allCatJson.productCount, 18);
+
+      const livePriceRes = await fetch(`${baseUrl}/api/amazon/live-prices?asins=B09XS7JWHH`);
+      const livePriceJson = await livePriceRes.json();
+      assert.equal(livePriceJson.ok, true);
+      assert.equal(livePriceJson.configured, false);
+
+      const catPlanPath = path.join(REPO_ROOT, 'gumroad-products/catalogs/catalogs-upload-plan.json');
+      assert.ok(fs.existsSync(catPlanPath), 'Missing gumroad catalog upload plan');
+      const catPlan = JSON.parse(fs.readFileSync(catPlanPath, 'utf8'));
+      assert.equal(catPlan.catalogs[0].productCount, 20);
+      for (const c of catPlan.catalogs) {
+        assert.ok(fs.existsSync(path.join(REPO_ROOT, c.zipRelPath)), `Missing catalog ZIP: ${c.zipRelPath}`);
+      }
     } finally {
       server.close();
     }
@@ -253,6 +272,7 @@ describe('Static site compliance verification across all HTML pages', () => {
   it('ensures every Amazon affiliate link across the repo carries topreview0a3e-20 and sponsored nofollow, and zero deprecated images', () => {
     const htmlFiles = [
       'index.html',
+      'products/index.html',
       'about.html',
       'contact.html',
       'disclosure.html',

@@ -230,6 +230,33 @@ export function createAutomationServer(engine) {
         return sendJson(res, 200, live);
       }
 
+      if (method === 'GET' && pathname === '/api/catalog/all') {
+        const catalogPath = path.join(config.siteRoot, 'assets', 'data', 'catalog.json');
+        const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+        return sendJson(res, 200, {
+          ok: true,
+          amazonAssociateTag: config.amazonAssociateTag,
+          productCount: (catalog.products || []).length,
+          products: catalog.products || [],
+          kits: catalog.kits || [],
+          gumroadShopUrl: config.gumroad.shopUrl || 'https://siraliraza.gumroad.com/'
+        });
+      }
+
+      if (method === 'GET' && pathname === '/api/amazon/live-prices') {
+        const paapiReady = Boolean(config.amazonPaaPi && config.amazonPaaPi.accessKey && config.amazonPaaPi.secretKey);
+        // Returns configured:false until Amazon PA-API 5.0 credentials are supplied;
+        // never fabricates or hardcodes static Amazon prices (Amazon Associates policy).
+        return sendJson(res, 200, {
+          ok: true,
+          configured: paapiReady,
+          policyNote: paapiReady
+            ? 'Amazon PA-API 5.0 credentials detected.'
+            : 'Compliant mode active: click "Check exact price on Amazon" (or add AMAZON_PAAPI_ACCESS_KEY & AMAZON_PAAPI_SECRET_KEY in automation/.env once approved for PA-API 5.0).',
+          prices: {}
+        });
+      }
+
       if (method === 'POST' && pathname === '/api/gumroad/sync') {
         if (!checkAdminAuth(req, config)) {
           return sendJson(res, 401, { ok: false, error: 'Invalid or missing admin API key.' });

@@ -23,7 +23,8 @@ Catalog (workers.dev)     Amazon (tag: topreview0a3e-20)
 
 | Path | Purpose |
 |---|---|
-| `index.html` | Home: hero, spotlight find, 8 real categories, featured guides, business overview |
+| `index.html` | Home: hero, spotlight find, 8 real categories, featured guides, Gumroad shop links, business overview |
+| `products/index.html` | **All 20 Amazon Finds (with `tag=topreview0a3e-20`) + Live Gumroad Shop directory & inline overlay checkout** |
 | `guides/index.html` | Buying guides hub — 3 local type-level guides + links to the live buying room |
 | `guides/headphones-comparison.html` | Guide: over-ear vs on-ear vs earbuds vs portable/smart speakers |
 | `guides/laptop-comparison.html` | Guide: Windows laptop vs Chromebook vs MacBook |
@@ -45,6 +46,7 @@ Catalog (workers.dev)     Amazon (tag: topreview0a3e-20)
 | `404.html`, `sitemap.xml`, `robots.txt` | SEO & clean static error handling |
 | `about.html`, `contact.html`, `disclosure.html` | Editorial standards, working GitHub-issue contact form, affiliate disclosure |
 | `docs/GUMROAD-AMAZON-AUTOMATION.md` | Step-by-step Gumroad → Amazon affiliate automation playbook |
+| `docs/LINK-GUMROAD-TO-WEBSITE.md` | Step-by-step guide to linking Gumroad ↔ Website ↔ Amazon & live price rules |
 | `docs/GOOGLE-BUSINESS-PROFILE.md` | Step-by-step Google Business Profile & Maps setup |
 
 ## Run Locally & Test Automation
