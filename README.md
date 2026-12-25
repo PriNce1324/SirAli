@@ -25,6 +25,7 @@ Catalog (workers.dev)     Amazon (tag: topreview0a3e-20)
 |---|---|
 | `index.html` | Home: hero, spotlight find, 8 real categories, featured guides, Gumroad shop links, business overview |
 | `products/index.html` | **All 20 Amazon Finds (with `tag=topreview0a3e-20`) + Live Gumroad Shop directory & inline overlay checkout** |
+| `products/daily.html` | **Daily 30 — every automated daily batch of up to 30 new finds (rendered from `assets/data/daily/*.json`)** |
 | `guides/index.html` | Buying guides hub — 3 local type-level guides + links to the live buying room |
 | `guides/headphones-comparison.html` | Guide: over-ear vs on-ear vs earbuds vs portable/smart speakers |
 | `guides/laptop-comparison.html` | Guide: Windows laptop vs Chromebook vs MacBook |
@@ -39,6 +40,9 @@ Catalog (workers.dev)     Amazon (tag: topreview0a3e-20)
 | `kits/home-fitness-routine.html` | Companion gear kit for workout plans, habit journals, and wellness guides |
 | `assets/data/catalog.json` | Verified ASIN catalog (18 real products) & Gumroad → gear kit mappings (`tag=topreview0a3e-20`) |
 | `assets/js/gumroad-bridge.js` | Dynamic buyer hub loader (works at any path depth) & tracked Amazon click beacons |
+| `assets/js/daily.js` | Renders daily batches; appends `tag=topreview0a3e-20` + `rel="sponsored nofollow noopener"` to every Amazon link |
+| `assets/data/daily/` + `daily-index.json` | Dated daily batch shards + batch ledger (written by the daily publisher) |
+| `automation/queue/inbox/` | **Drop `*.csv` / `*.json` product lists here — the daily publisher consumes and archives them** |
 | `gumroad-products/` | **Ready-to-upload companion digital checklist ZIPs** + copy-paste receipts for `siraliraza.gumroad.com` |
 | `automation/` | **Zero-dependency Node.js Gumroad webhook, API v2 uploader, 3-email drip & `/dashboard`** |
 | `wrangler.jsonc` + `worker.js` | **1-command Cloudflare Workers static deploy** for `zoncompare.siraliraza008.workers.dev` |
@@ -47,6 +51,8 @@ Catalog (workers.dev)     Amazon (tag: topreview0a3e-20)
 | `about.html`, `contact.html`, `disclosure.html` | Editorial standards, working GitHub-issue contact form, affiliate disclosure |
 | `docs/GUMROAD-AMAZON-AUTOMATION.md` | Step-by-step Gumroad → Amazon affiliate automation playbook |
 | `docs/LINK-GUMROAD-TO-WEBSITE.md` | Step-by-step guide to linking Gumroad ↔ Website ↔ Amazon & live price rules |
+| `docs/DAILY-30-PRODUCT-AUTOMATION.md` | **Daily 30 pipeline: connect Gumroad, publish 30 products/day to ZonCompare + Gumroad, sources & compliance** |
+| `.github/workflows/daily-30-publish.yml` | **Daily 06:17 UTC cron that publishes the batch and commits it back to the repo** |
 | `docs/GOOGLE-BUSINESS-PROFILE.md` | Step-by-step Google Business Profile & Maps setup |
 
 ## Run Locally & Test Automation
@@ -60,7 +66,34 @@ npm --prefix automation test
 
 # 3. Verify live Gumroad products (siraliraza.gumroad.com) with zero API key required
 npm --prefix automation run gumroad-verify-live
+
+# 4. Daily 30 pipeline — status, dry run, then a real Gumroad upload
+npm --prefix automation run daily-status
+npm --prefix automation run daily-publish          # builds ZonCompare data + Gumroad ZIP only
+npm --prefix automation run daily-publish-apply    # also creates/uploads the Gumroad product
 ```
+
+## Daily 30 products/day → ZonCompare + Gumroad
+
+`.github/workflows/daily-30-publish.yml` runs every day at **06:17 UTC** and:
+
+1. selects up to **30 new products** (never repeats an ASIN) from real sources — inbox CSV/JSON,
+   the verified catalog, Amazon **PA-API 5.0** when keys exist, or the live catalog API;
+2. writes `assets/data/daily/<date>.json` + `assets/data/daily-index.json`, rendered at
+   **`/products/daily.html`** with direct `tag=topreview0a3e-20` links (no cached prices);
+3. builds `gumroad-products/daily/daily-30-<date>.zip` (HTML + Markdown + CSV) and uploads it as a
+   **$1+ Gumroad digital product** via Gumroad API v2, with a receipt that links buyers back to
+   `/products/daily.html#daily-30-<date>`;
+4. commits the batch back to the repo so the Pages deploy ships it automatically.
+
+Add the repo secret `GUMROAD_ACCESS_TOKEN` (Gumroad → Settings → Advanced → Applications):
+
+```bash
+gh secret set GUMROAD_ACCESS_TOKEN --repo PriNce1324/SirAli
+```
+
+Optional: `AMAZON_PAAPI_ACCESS_KEY` + `AMAZON_PAAPI_SECRET_KEY` (real automatic 30/day once Amazon
+approves PA-API) and `DAILY_PAAPI_KEYWORDS`. Full guide: **`docs/DAILY-30-PRODUCT-AUTOMATION.md`**.
 
 ## Deploy This Repo Live
 

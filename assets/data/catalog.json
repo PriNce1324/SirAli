@@ -237,7 +237,14 @@
       "gumroadUrl": "https://siraliraza.gumroad.com/l/mapleadspro",
       "gumroadProductId": "ahrcxf",
       "gumroadPermalink": "mapleadspro",
-      "productAsins": ["B09HM94VDS", "B0GTFH1DNL", "B09XS7JWHH", "B0C8PR4W22", "B0CN8QLS4K", "B0D6SX8VLQ"],
+      "productAsins": [
+        "B09HM94VDS",
+        "B0GTFH1DNL",
+        "B09XS7JWHH",
+        "B0C8PR4W22",
+        "B0CN8QLS4K",
+        "B0D6SX8VLQ"
+      ],
       "setupTips": [
         {
           "title": "1. Built for desktop browser & spreadsheet work",
@@ -266,7 +273,14 @@
       "gumroadUrl": "https://siraliraza.gumroad.com/l/youtube-automation",
       "gumroadProductId": "lcnbda",
       "gumroadPermalink": "youtube-automation",
-      "productAsins": ["B09XS7JWHH", "B09HM94VDS", "B0GTFH1DNL", "B0CZPHPJLN", "B0CTP56C5R", "B0CN8QLS4K"],
+      "productAsins": [
+        "B09XS7JWHH",
+        "B09HM94VDS",
+        "B0GTFH1DNL",
+        "B0CZPHPJLN",
+        "B0CTP56C5R",
+        "B0CN8QLS4K"
+      ],
       "setupTips": [
         {
           "title": "1. Prioritize clean monitoring audio first",
@@ -295,7 +309,14 @@
       "gumroadUrl": "https://siraliraza.gumroad.com/l/earnwithai",
       "gumroadProductId": "fxkjdu",
       "gumroadPermalink": "earnwithai",
-      "productAsins": ["B09HM94VDS", "B0GTFH1DNL", "B09XS7JWHH", "B0C8PR4W22", "B0CN8QLS4K", "B0D6SX8VLQ"],
+      "productAsins": [
+        "B09HM94VDS",
+        "B0GTFH1DNL",
+        "B09XS7JWHH",
+        "B0C8PR4W22",
+        "B0CN8QLS4K",
+        "B0D6SX8VLQ"
+      ],
       "setupTips": [
         {
           "title": "1. Match your hardware to browser & AI tools",
@@ -324,7 +345,14 @@
       "gumroadUrl": "https://siraliraza.gumroad.com/l/100-kids-worksheets",
       "gumroadProductId": "xwkdsr",
       "gumroadPermalink": "100-kids-worksheets",
-      "productAsins": ["B00U26V4VQ", "B0D6SX8VLQ", "B0CTP56C5R", "B01MSSDEPK", "B07T57QXNH", "B01AVDVHTI"],
+      "productAsins": [
+        "B00U26V4VQ",
+        "B0D6SX8VLQ",
+        "B0CTP56C5R",
+        "B01MSSDEPK",
+        "B07T57QXNH",
+        "B01AVDVHTI"
+      ],
       "setupTips": [
         {
           "title": "1. Balance printable practice with offline play",
@@ -350,7 +378,14 @@
       "guidePath": "guides/index.html",
       "guideTitle": "All ZonCompare buying guides",
       "audience": "General Gumroad buyers — planners, home guides, lifestyle resources, and fallback default",
-      "productAsins": ["B00006JSUA", "B01MSSDEPK", "B00ET5VMTU", "B07T57QXNH", "B00U26V4VQ", "B01AVDVHTI"],
+      "productAsins": [
+        "B00006JSUA",
+        "B01MSSDEPK",
+        "B00ET5VMTU",
+        "B07T57QXNH",
+        "B00U26V4VQ",
+        "B01AVDVHTI"
+      ],
       "setupTips": [
         {
           "title": "1. Considered finds instead of endless scrolling",
@@ -376,7 +411,13 @@
       "guidePath": "guides/fitness-equipment-comparison.html",
       "guideTitle": "Home fitness gear: choosing the right type",
       "audience": "Buyers of workout plans, fitness eBooks, meal planners, and habit guides",
-      "productAsins": ["B01AVDVHTI", "B08DLXZKF7", "B0D8RBG3H6", "B07518RBH2", "B0BQCG9VMY"],
+      "productAsins": [
+        "B01AVDVHTI",
+        "B08DLXZKF7",
+        "B0D8RBG3H6",
+        "B07518RBH2",
+        "B0BQCG9VMY"
+      ],
       "setupTips": [
         {
           "title": "1. Start with gear that removes friction",
@@ -391,6 +432,32 @@
           "body": "Use your Gumroad routine plan first, then pick only the equipment that fits your space and current ability."
         }
       ]
+    }
+  ],
+  "extraProducts": [
+    {
+      "asin": "B0CBJ46QZX",
+      "slug": "lenovo-14-chromebook-touchscreen",
+      "name": "Lenovo 14-inch Touchscreen Chromebook",
+      "category": "Work & tech",
+      "categorySlug": "work-tech",
+      "imageUrl": "https://m.media-amazon.com/images/I/71pLH5eO6jL._AC_UL300_SR300,200_.jpg",
+      "catalogUrl": "https://zoncompare.siraliraza008.workers.dev/products/b0cbj46qzx",
+      "amazonUrl": "https://www.amazon.com/dp/B0CBJ46QZX?tag=topreview0a3e-20",
+      "buyingNote": "Confirm RAM, storage, touchscreen specs, and included charger before ordering.",
+      "whyPair": "Featured in our Laptop Comparison guide for browser-based workflows and everyday portability."
+    },
+    {
+      "asin": "B0CTMKNWF7",
+      "slug": "nicepeople-adjustable-weight-bench",
+      "name": "NICEPEOPLE Adjustable Weight Bench",
+      "category": "Fitness & wellness",
+      "categorySlug": "fitness-wellness",
+      "imageUrl": "https://m.media-amazon.com/images/I/719zG2ZrQzL._AC_UL300_SR300,200_.jpg",
+      "catalogUrl": "https://zoncompare.siraliraza008.workers.dev/products/b0ctmknwf7",
+      "amazonUrl": "https://www.amazon.com/dp/B0CTMKNWF7?tag=topreview0a3e-20",
+      "buyingNote": "Verify weight capacity, folded dimensions, and assembly hardware on the Amazon listing.",
+      "whyPair": "Featured in our Home Fitness Gear guide for structured home strength routines."
     }
   ]
 }

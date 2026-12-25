@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -20,6 +21,8 @@ import {
 } from '../src/gumroad.js';
 import { loadCatalog, resolveKitForGumroadSale } from '../src/kits.js';
 import { createAutomationServer } from '../src/server.js';
+import { getDailyStatus, runDailyPublish, selectNextProducts } from '../src/daily-publisher.js';
+import { normalizeProduct, parseCsv, readInboxPool, signAwsV4 } from '../src/product-sources.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -273,6 +276,7 @@ describe('Static site compliance verification across all HTML pages', () => {
     const htmlFiles = [
       'index.html',
       'products/index.html',
+      'products/daily.html',
       'about.html',
       'contact.html',
       'disclosure.html',
@@ -313,5 +317,246 @@ describe('Static site compliance verification across all HTML pages', () => {
     for (const k of catalog.kits) {
       assert.ok(fs.existsSync(path.join(REPO_ROOT, k.pagePath)), `Kit ${k.slug} missing pagePath: ${k.pagePath}`);
     }
+  });
+});
+
+describe('Daily 30 publisher (ZonCompare + Gumroad)', () => {
+  function makeDailySiteRoot() {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'zoncompare-daily-'));
+    fs.mkdirSync(path.join(root, 'assets', 'data'), { recursive: true });
+    fs.copyFileSync(path.join(REPO_ROOT, 'assets', 'data', 'catalog.json'), path.join(root, 'assets', 'data', 'catalog.json'));
+    fs.mkdirSync(path.join(root, 'automation', 'queue', 'inbox'), { recursive: true });
+    return root;
+  }
+
+  function dailyConfig(siteRoot, extraEnv = {}) {
+    return loadConfig({
+      siteRoot,
+      dataDir: path.join(siteRoot, 'data'),
+      env: {
+        MAIL_PROVIDER: 'outbox',
+        AMAZON_AFFILIATE_TAG: 'topreview0a3e-20',
+        SITE_BASE_URL: 'https://zoncompare.example.test',
+        ...extraEnv
+      }
+    });
+  }
+
+  const catalog = loadCatalog(REPO_ROOT);
+  const quietLogger = { log() {} };
+
+  it('selects only unpublished, deduplicated products up to the daily limit', () => {
+    const products = [
+      { asin: 'AAAAAAAAAA' },
+      { asin: 'AAAAAAAAAA' },
+      { asin: 'BBBBBBBBBB' },
+      { asin: 'CCCCCCCCCC' }
+    ];
+    const state = { publishedAsins: { BBBBBBBBBB: { date: '2026-01-01' } }, batches: [] };
+    const picked = selectNextProducts(products, state, 5);
+    assert.deepEqual(picked.map((p) => p.asin), ['AAAAAAAAAA', 'CCCCCCCCCC']);
+    assert.equal(selectNextProducts(products, state, 1).length, 1);
+  });
+
+  it('publishes a ZonCompare shard + Gumroad bundle with ZonCompare-only links (no raw Amazon affiliate URLs)', async () => {
+    const siteRoot = makeDailySiteRoot();
+    const config = dailyConfig(siteRoot);
+    const report = await runDailyPublish({
+      config,
+      catalog,
+      date: '2026-03-01',
+      limit: 30,
+      includeRemote: false,
+      logger: quietLogger
+    });
+
+    assert.equal(report.ok, true);
+    assert.equal(report.published, 20, 'all 18 catalog products + 2 guide extras should publish');
+    assert.equal(report.shortfall, 10);
+    assert.ok(report.warnings.some((w) => /Only 20\/30/.test(w)), 'should warn when sources cannot fill 30');
+
+    const shardPath = path.join(siteRoot, 'assets/data/daily/2026-03-01.json');
+    assert.ok(fs.existsSync(shardPath), 'dated shard must exist');
+    const shard = JSON.parse(fs.readFileSync(shardPath, 'utf8'));
+    assert.equal(shard.products.length, 20);
+    assert.ok(shard.products.every((p) => /^[A-Z0-9]{10}$/.test(p.asin)));
+    assert.ok(shard.products.every((p) => p.amazonUrl.includes('tag=topreview0a3e-20')));
+
+    const indexPath = path.join(siteRoot, 'assets/data/daily-index.json');
+    const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+    assert.equal(index.batches[0].date, '2026-03-01');
+    assert.equal(index.totalProducts, 20);
+
+    const zipPath = path.join(siteRoot, report.bundleZip);
+    assert.ok(fs.existsSync(zipPath), 'Gumroad bundle ZIP must exist');
+    const extracted = execFileSync('unzip', ['-p', zipPath, 'index.html'], { encoding: 'utf8' });
+    assert.ok(!/amazon\.com\/[^"'<>]*tag=/i.test(extracted), 'Gumroad bundle must not contain raw Amazon affiliate URLs');
+    assert.ok(extracted.includes('/products/daily.html#'), 'Gumroad bundle must deep-link to ZonCompare product cards');
+
+    const md = execFileSync('unzip', ['-p', zipPath, 'catalog.md'], { encoding: 'utf8' });
+    assert.ok(!/amazon\.com\/[^"'<>]*tag=/i.test(md), 'Gumroad markdown must not contain raw Amazon affiliate URLs');
+
+    const state = JSON.parse(fs.readFileSync(path.join(siteRoot, 'automation/state/daily-publish.json'), 'utf8'));
+    assert.equal(Object.keys(state.publishedAsins).length, 20);
+  });
+
+  it('never re-publishes the same ASIN on a later day', async () => {
+    const siteRoot = makeDailySiteRoot();
+    const config = dailyConfig(siteRoot);
+    await runDailyPublish({ config, catalog, date: '2026-03-01', limit: 30, includeRemote: false, logger: quietLogger });
+    const second = await runDailyPublish({ config, catalog, date: '2026-03-02', limit: 30, includeRemote: false, logger: quietLogger });
+    assert.equal(second.published, 0);
+    assert.ok(second.warnings.some((w) => /No unpublished products/.test(w)));
+  });
+
+  it('pulls new products from the inbox CSV and archives the file', async () => {
+    const siteRoot = makeDailySiteRoot();
+    const config = dailyConfig(siteRoot);
+    const inbox = path.join(siteRoot, 'automation/queue/inbox');
+    fs.writeFileSync(
+      path.join(inbox, 'batch.csv'),
+      'asin,name,category,imageUrl,buyingNote,whyPair\n' +
+        'B0TESTROW1,Test Espresso Tamper,Home & kitchen,https://m.media-amazon.com/images/I/x.jpg,Check handle material.,Tampers espresso cleanly.\n' +
+        'B0TESTROW2,Test Desk Lamp,Work & tech,,Verify plug type.,Bright task lighting.\n' +
+        'not-an-asin,Broken Row,Home & kitchen,,,\n',
+      'utf8'
+    );
+
+    const report = await runDailyPublish({
+      config,
+      catalog: { products: [], extraProducts: [], disclosureLine: 'As an Amazon Associate we earn from qualifying purchases.' },
+      date: '2026-03-03',
+      limit: 30,
+      includeRemote: false,
+      archiveInbox: true,
+      logger: quietLogger
+    });
+
+    assert.equal(report.published, 2, 'invalid ASIN rows must be skipped');
+    assert.deepEqual(report.products.map((p) => p.asin).sort(), ['B0TESTROW1', 'B0TESTROW2']);
+    assert.ok(!fs.existsSync(path.join(inbox, 'batch.csv')), 'inbox file must be archived after publishing');
+    assert.ok(fs.existsSync(path.join(siteRoot, 'automation/queue/processed/2026-03-03-batch.csv')));
+  });
+
+  it('uploads a daily Gumroad product with a compliant ZonCompare receipt when --apply is used', async () => {
+    const siteRoot = makeDailySiteRoot();
+    const config = dailyConfig(siteRoot, { GUMROAD_ACCESS_TOKEN: 'test-token' });
+    const calls = { created: [], uploaded: [], updated: [] };
+    const fakeClient = {
+      async listProducts() {
+        return { products: [] };
+      },
+      async createProduct(payload) {
+        calls.created.push(payload);
+        return { product: { id: 'gum-test-1', name: payload.name, permalink: payload.customPermalink } };
+      },
+      async uploadLocalFile(file) {
+        calls.uploaded.push(file);
+        return { filename: path.basename(file), fileUrl: 'https://files.gumroad.com/test.zip', size: 1234 };
+      },
+      async updateProduct(productId, fields) {
+        calls.updated.push({ productId, fields });
+        return { success: true };
+      }
+    };
+
+    const report = await runDailyPublish({
+      config,
+      catalog,
+      date: '2026-03-04',
+      limit: 30,
+      apply: true,
+      includeRemote: false,
+      gumroadClient: fakeClient,
+      logger: quietLogger
+    });
+
+    assert.equal(calls.created.length, 1, 'one daily Gumroad bundle should be created');
+    const created = calls.created[0];
+    assert.equal(created.customPermalink, 'daily-30-2026-03-04');
+    assert.equal(created.priceCents, 100);
+    assert.equal(created.customizablePrice, true);
+    assert.ok(!/amazon\.com\/[^"'<>]*tag=/i.test(created.description), 'Gumroad description must not carry raw affiliate URLs');
+    assert.equal(calls.uploaded.length, 1);
+    assert.equal(calls.updated.length, 1);
+
+    const receipt = calls.updated[0].fields.customReceiptText;
+    assert.ok(receipt.length <= 500);
+    assert.ok(!/amazon\.com\/[^"'<>]*tag=/i.test(receipt), 'receipt must not contain raw Amazon affiliate links');
+    assert.ok(receipt.includes('/products/daily.html#daily-30-2026-03-04'), 'receipt must link back to the ZonCompare batch');
+    assert.equal(report.gumroadUrl, 'https://siraliraza.gumroad.com/l/daily-30-2026-03-04');
+
+    const index = JSON.parse(fs.readFileSync(path.join(siteRoot, 'assets/data/daily-index.json'), 'utf8'));
+    assert.equal(index.batches[0].gumroadUrl, report.gumroadUrl);
+  });
+
+  it('reports daily status and exposes it over the automation API', async () => {
+    const siteRoot = makeDailySiteRoot();
+    const config = dailyConfig(siteRoot);
+    const status = getDailyStatus({ config, catalog });
+    assert.equal(status.ok, true);
+    assert.equal(status.datePublishNeededToday, true);
+    assert.equal(status.amazonPaapiConfigured, false);
+    assert.equal(status.inbox.pendingCount, 0);
+
+    const engine = new GumroadAmazonAutomation(config, { catalog, enableBackgroundTimer: false });
+    const server = createAutomationServer(engine);
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const baseUrl = `http://127.0.0.1:${server.address().port}`;
+    try {
+      const res = await fetch(`${baseUrl}/api/daily/status`);
+      const json = await res.json();
+      assert.equal(res.status, 200);
+      assert.equal(json.ok, true);
+      assert.ok(json.dailyPageUrl.endsWith('/products/daily.html'));
+
+      // Dev mode (no ADMIN_API_KEY): dry-run trigger is allowed and never uploads to Gumroad.
+      const dryRunRes = await fetch(`${baseUrl}/api/daily/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ limit: 5 })
+      });
+      const dryRunJson = await dryRunRes.json();
+      assert.equal(dryRunRes.status, 200);
+      assert.equal(dryRunJson.ok, true);
+      assert.equal(dryRunJson.gumroad.attempted, false, 'API trigger without apply must not touch Gumroad');
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+
+    // With ADMIN_API_KEY configured the same endpoint must reject unauthenticated calls.
+    const guardedConfig = dailyConfig(siteRoot, { ADMIN_API_KEY: 'super-secret-admin-key' });
+    const guardedEngine = new GumroadAmazonAutomation(guardedConfig, { catalog, enableBackgroundTimer: false });
+    const guardedServer = createAutomationServer(guardedEngine);
+    await new Promise((resolve) => guardedServer.listen(0, '127.0.0.1', resolve));
+    const guardedBase = `http://127.0.0.1:${guardedServer.address().port}`;
+    try {
+      const unauthorised = await fetch(`${guardedBase}/api/daily/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ limit: 5 })
+      });
+      assert.equal(unauthorised.status, 401, 'daily run must require the admin key when configured');
+    } finally {
+      await new Promise((resolve) => guardedServer.close(resolve));
+    }
+  });
+
+  it('ships the daily page, renderer, and GitHub Action wiring', () => {
+    const page = fs.readFileSync(path.join(REPO_ROOT, 'products/daily.html'), 'utf8');
+    assert.ok(page.includes('../assets/js/daily.js'), 'daily page must load the renderer');
+    assert.ok(page.includes('rel="sponsored nofollow noopener"'), 'nav Amazon link must stay compliant');
+
+    const renderer = fs.readFileSync(path.join(REPO_ROOT, 'assets/js/daily.js'), 'utf8');
+    assert.ok(renderer.includes("rel=\"sponsored nofollow noopener\""));
+    assert.ok(renderer.includes("tag="), 'renderer must append the affiliate tag');
+
+    const workflow = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/daily-30-publish.yml'), 'utf8');
+    assert.ok(/cron:\s*'17 6 \* \* \*'/.test(workflow), 'daily workflow must run on a daily cron');
+    assert.ok(workflow.includes('daily-publish'), 'workflow must call the daily publisher');
+    assert.ok(workflow.includes('GUMROAD_ACCESS_TOKEN'), 'workflow must use the Gumroad token secret');
+
+    const deploy = fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/deploy-pages.yml'), 'utf8');
+    assert.ok(deploy.includes('products'), 'deploy workflow must ship the products directory');
   });
 });

@@ -1,0 +1,103 @@
+name: Daily 30 — Publish to ZonCompare + Gumroad
+
+# Publishes up to 30 new products per day:
+#   1. ZonCompare  → assets/data/daily/<date>.json + assets/data/daily-index.json (rendered at /products/daily.html)
+#   2. Gumroad     → gumroad-products/daily/zoncompare-daily-30-<date>.zip uploaded as a digital product
+#
+# Repository secrets to add (Settings → Secrets and variables → Actions):
+#   GUMROAD_ACCESS_TOKEN      (required for automatic Gumroad uploads)
+#   SITE_BASE_URL             (optional, defaults to https://zoncompare.siraliraza008.workers.dev)
+#   AMAZON_PAAPI_ACCESS_KEY   (optional, unlocks real Amazon search results once PA-API 5.0 is approved)
+#   AMAZON_PAAPI_SECRET_KEY   (optional)
+#   DAILY_PAAPI_KEYWORDS      (optional comma separated search terms, e.g. "kitchen gadgets,home office")
+
+on:
+  schedule:
+    # Every day at 06:17 UTC
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'How many products to publish today'
+        required: false
+        default: '30'
+      mode:
+        description: 'Gumroad mode: batch (one daily bundle) or individual (one product per item)'
+        required: false
+        default: 'batch'
+      apply:
+        description: 'Upload to Gumroad (requires GUMROAD_ACCESS_TOKEN secret)'
+        required: false
+        type: boolean
+        default: true
+      include_remote:
+        description: 'Also pull candidates from the live ZonCompare catalog'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-30-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: automation
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Show daily pipeline status before run
+        env:
+          GUMROAD_ACCESS_TOKEN: ${{ secrets.GUMROAD_ACCESS_TOKEN }}
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+        run: node src/cli.js daily-status
+
+      - name: Publish today's batch
+        env:
+          GUMROAD_ACCESS_TOKEN: ${{ secrets.GUMROAD_ACCESS_TOKEN }}
+          AMAZON_AFFILIATE_TAG: topreview0a3e-20
+          SITE_BASE_URL: ${{ secrets.SITE_BASE_URL }}
+          AMAZON_PAAPI_ACCESS_KEY: ${{ secrets.AMAZON_PAAPI_ACCESS_KEY }}
+          AMAZON_PAAPI_SECRET_KEY: ${{ secrets.AMAZON_PAAPI_SECRET_KEY }}
+          DAILY_PAAPI_KEYWORDS: ${{ secrets.DAILY_PAAPI_KEYWORDS }}
+          LIMIT: ${{ github.event.inputs.limit || '30' }}
+          MODE: ${{ github.event.inputs.mode || 'batch' }}
+          APPLY_INPUT: ${{ github.event.inputs.apply }}
+          REMOTE_INPUT: ${{ github.event.inputs.include_remote }}
+        run: |
+          set -euo pipefail
+          ARGS=(--limit "$LIMIT" --mode "$MODE" --archive-inbox)
+          if [ "${REMOTE_INPUT:-}" = "false" ]; then ARGS+=(--no-remote); fi
+          if [ -n "${GUMROAD_ACCESS_TOKEN:-}" ] && [ "${APPLY_INPUT:-true}" != "false" ]; then
+            ARGS+=(--apply)
+            echo "Gumroad upload enabled."
+          else
+            echo "::warning::GUMROAD_ACCESS_TOKEN secret is missing — publishing to ZonCompare only."
+          fi
+          node src/cli.js daily-publish "${ARGS[@]}"
+
+      - name: Commit published batches
+        working-directory: .
+        run: |
+          set -euo pipefail
+          git config user.name "zoncompare-daily-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/data/daily assets/data/daily-index.json automation/state gumroad-products/daily automation/queue
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit today."
+            exit 0
+          fi
+          git commit -m "chore(daily-30): publish $(date -u +%F) batch"
+          git push

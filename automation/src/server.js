@@ -5,6 +5,7 @@ import path from 'node:path';
 import { buildAmazonProductUrl, normalizeAsin } from './affiliate.js';
 import { getSafePublicConfig } from './config.js';
 import { GumroadClient } from './gumroad.js';
+import { getDailyStatus, runDailyPublish } from './daily-publisher.js';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -255,6 +256,30 @@ export function createAutomationServer(engine) {
             : 'Compliant mode active: click "Check exact price on Amazon" (or add AMAZON_PAAPI_ACCESS_KEY & AMAZON_PAAPI_SECRET_KEY in automation/.env once approved for PA-API 5.0).',
           prices: {}
         });
+      }
+
+      if (method === 'GET' && pathname === '/api/daily/status') {
+        return sendJson(res, 200, getDailyStatus({ config, catalog: engine.catalog }));
+      }
+
+      if (method === 'POST' && pathname === '/api/daily/run') {
+        if (!checkAdminAuth(req, config)) {
+          return sendJson(res, 401, { ok: false, error: 'Invalid or missing admin API key.' });
+        }
+        const rawBody = await readRawBody(req);
+        const body = rawBody ? JSON.parse(rawBody) : {};
+        const report = await runDailyPublish({
+          config,
+          catalog: engine.catalog,
+          date: body.date || undefined,
+          limit: Number(body.limit || 30),
+          mode: body.mode === 'individual' ? 'individual' : 'batch',
+          apply: body.apply === true,
+          dryRun: body.apply !== true,
+          includeRemote: body.includeRemote !== false,
+          paapiKeywords: Array.isArray(body.paapiKeywords) ? body.paapiKeywords : []
+        });
+        return sendJson(res, 200, report);
       }
 
       if (method === 'POST' && pathname === '/api/gumroad/sync') {
