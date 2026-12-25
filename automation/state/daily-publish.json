@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-25T14:56:49.969Z",
+  "updatedAt": "2026-12-25T14:56:50.070Z",
+  "publishedAsins": {
+    "B09XS7JWHH": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B09HM94VDS": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B0GTFH1DNL": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B0CZPHPJLN": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B0C8PR4W22": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B0CTP56C5R": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B0D6SX8VLQ": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B0CN8QLS4K": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B00006JSUA": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B01MSSDEPK": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B00ET5VMTU": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B07T57QXNH": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B00U26V4VQ": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B01AVDVHTI": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B08DLXZKF7": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B0D8RBG3H6": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B07518RBH2": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B0BQCG9VMY": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B0CBJ46QZX": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    },
+    "B0CTMKNWF7": {
+      "batchId": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "gumroadUrl": "",
+      "publishedAt": "2026-12-25T14:56:50.051Z"
+    }
+  },
+  "batches": [
+    {
+      "id": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "count": 20,
+      "gumroadUrl": "",
+      "applied": false,
+      "asins": [
+        "B09XS7JWHH",
+        "B09HM94VDS",
+        "B0GTFH1DNL",
+        "B0CZPHPJLN",
+        "B0C8PR4W22",
+        "B0CTP56C5R",
+        "B0D6SX8VLQ",
+        "B0CN8QLS4K",
+        "B00006JSUA",
+        "B01MSSDEPK",
+        "B00ET5VMTU",
+        "B07T57QXNH",
+        "B00U26V4VQ",
+        "B01AVDVHTI",
+        "B08DLXZKF7",
+        "B0D8RBG3H6",
+        "B07518RBH2",
+        "B0BQCG9VMY",
+        "B0CBJ46QZX",
+        "B0CTMKNWF7"
+      ]
+    }
+  ]
+}

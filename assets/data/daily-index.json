@@ -1,0 +1,38 @@
+{
+  "brand": "ZonCompare",
+  "updatedAt": "2026-12-25T14:56:50.071Z",
+  "totalProducts": 20,
+  "batches": [
+    {
+      "id": "daily-30-2026-12-25",
+      "date": "2026-12-25",
+      "title": "ZonCompare Daily 30 — 2026-12-25 Amazon Finds",
+      "count": 20,
+      "shard": "assets/data/daily/2026-12-25.json",
+      "siteUrl": "https://zoncompare.siraliraza008.workers.dev/products/daily.html#daily-30-2026-12-25",
+      "gumroadUrl": "",
+      "asins": [
+        "B09XS7JWHH",
+        "B09HM94VDS",
+        "B0GTFH1DNL",
+        "B0CZPHPJLN",
+        "B0C8PR4W22",
+        "B0CTP56C5R",
+        "B0D6SX8VLQ",
+        "B0CN8QLS4K",
+        "B00006JSUA",
+        "B01MSSDEPK",
+        "B00ET5VMTU",
+        "B07T57QXNH",
+        "B00U26V4VQ",
+        "B01AVDVHTI",
+        "B08DLXZKF7",
+        "B0D8RBG3H6",
+        "B07518RBH2",
+        "B0BQCG9VMY",
+        "B0CBJ46QZX",
+        "B0CTMKNWF7"
+      ]
+    }
+  ]
+}

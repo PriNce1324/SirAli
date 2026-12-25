@@ -286,6 +286,25 @@
         </div>
       </div>
 
+      <!-- Daily 30 Publisher -->
+      <div class="panel" id="daily-panel">
+        <h2>Daily 30 — ZonCompare + Gumroad publisher</h2>
+        <p class="panel-sub">Publishes up to 30 new products/day to <a href="/products/daily.html" target="_blank" rel="noopener">/products/daily.html</a> and uploads the matching digital bundle to <code>siraliraza.gumroad.com</code> via Gumroad API v2.</p>
+        <div class="kpi-grid" style="margin-bottom:14px;">
+          <div class="kpi"><div class="label">Published ASINs</div><div class="val" id="daily-published">0</div></div>
+          <div class="kpi"><div class="label">Batches</div><div class="val" id="daily-batches">0</div></div>
+          <div class="kpi"><div class="label">Inbox files queued</div><div class="val" id="daily-inbox">0</div></div>
+          <div class="kpi"><div class="label">Gumroad token</div><div class="val" id="daily-token">—</div></div>
+        </div>
+        <div class="mini-note" id="daily-last-batch" style="margin-bottom:12px;">Loading daily status…</div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn btn-small" type="button" id="btn-daily-run">Run today's batch (dry run)</button>
+          <button class="btn btn-small btn-outline" type="button" id="btn-daily-refresh">Refresh daily status</button>
+          <a class="btn btn-small btn-outline" href="/products/daily.html" target="_blank" rel="noopener">Open Daily 30 page ↗</a>
+        </div>
+        <div id="daily-result" class="disclosure-note" style="margin-top:16px;display:none;"></div>
+      </div>
+
       <!-- Live Sales & Queue Tables -->
       <div class="dash-two-col">
         <div class="panel">
@@ -502,7 +521,7 @@
       }
 
       async function refreshAll() {
-        await Promise.all([loadConfig(), loadStatsAndTables(), loadEmailPreview()]);
+        await Promise.all([loadConfig(), loadStatsAndTables(), loadEmailPreview(), loadDailyStatus()]);
       }
 
       document.getElementById('sim-form').addEventListener('submit', async (e) => {
@@ -552,6 +571,48 @@
       document.getElementById('btn-refresh').addEventListener('click', refreshAll);
       document.getElementById('preview-product').addEventListener('change', loadEmailPreview);
       document.getElementById('preview-step').addEventListener('change', loadEmailPreview);
+
+      async function loadDailyStatus() {
+        const res = await fetchJson('/api/daily/status');
+        if (!res.ok) {
+          document.getElementById('daily-last-batch').textContent = 'Daily status unavailable.';
+          return res;
+        }
+        document.getElementById('daily-published').textContent = res.totalPublishedAsins;
+        document.getElementById('daily-batches').textContent = res.batchCount;
+        document.getElementById('daily-inbox').textContent = res.inbox.pendingCount;
+        document.getElementById('daily-token').textContent = res.gumroad.hasAccessToken ? '✓ set' : 'not set';
+        const last = res.lastBatch;
+        document.getElementById('daily-last-batch').innerHTML = last
+          ? `<strong>Last batch:</strong> ${esc(last.date)} · ${esc(last.count)} products · ${esc(last.asins ? last.asins.length : last.count)} ASINs` +
+            (last.gumroadUrl ? ` · <a href="${esc(last.gumroadUrl)}" target="_blank" rel="noopener">Gumroad listing ↗</a>` : ' · not uploaded to Gumroad') +
+            `<br><strong>PA-API 5.0:</strong> ${res.amazonPaapiConfigured ? 'configured' : 'not configured (add AMAZON_PAAPI_ACCESS_KEY + AMAZON_PAAPI_SECRET_KEY for automatic 30/day)'} · <strong>Next batch needed:</strong> ${res.datePublishNeededToday ? 'yes' : 'already published today'}`
+          : 'No batch published yet — run the publisher or wait for the daily GitHub Action (06:17 UTC).';
+        return res;
+      }
+
+      document.getElementById('btn-daily-refresh').addEventListener('click', loadDailyStatus);
+
+      document.getElementById('btn-daily-run').addEventListener('click', async () => {
+        const box = document.getElementById('daily-result');
+        box.style.display = 'block';
+        box.textContent = 'Running daily publisher (dry run — no Gumroad upload)…';
+        const res = await fetchJson('/api/daily/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ limit: 30, mode: 'batch', apply: false })
+        });
+        if (!res.ok) {
+          box.textContent = 'Run failed: ' + JSON.stringify(res);
+          return;
+        }
+        box.innerHTML =
+          `<strong>✓ ${esc(res.published)}/${esc(res.requested)} products published to ZonCompare</strong>` +
+          `<br>Shard: <code>${esc(res.zoncCompareShard || 'n/a')}</code> · Bundle: <code>${esc(res.bundleZip || 'n/a')}</code>` +
+          (res.gumroad && res.gumroad.skippedReason ? `<br>Gumroad: ${esc(res.gumroad.skippedReason)}` : '') +
+          (res.warnings && res.warnings.length ? `<br>⚠ ${res.warnings.map(esc).join('<br>⚠ ')}` : '');
+        await loadDailyStatus();
+      });
 
       document.getElementById('btn-check-live-gumroad').addEventListener('click', async () => {
         const out = document.getElementById('live-gumroad-result');

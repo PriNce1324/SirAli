@@ -5,6 +5,7 @@ import { GumroadAmazonAutomation } from './engine.js';
 import { GumroadClient } from './gumroad.js';
 import { loadCatalog, resolveKitForGumroadSale } from './kits.js';
 import { buildGumroadCatalogBundles } from './gumroad-catalogs.js';
+import { runDailyPublish, getDailyStatus, statePathFor, DAILY_DEFAULT_LIMIT } from './daily-publisher.js';
 import { createAutomationServer } from './server.js';
 
 function getArg(flag, fallback = '') {
@@ -315,6 +316,73 @@ async function main() {
     return;
   }
 
+  if (cmd === 'daily-publish') {
+    const limit = Number(getArg('--limit', String(process.env.DAILY_LIMIT || DAILY_DEFAULT_LIMIT)));
+    const date = getArg('--date', '');
+    const mode = getArg('--mode', process.env.DAILY_GUMROAD_MODE || 'batch');
+    const apply = hasFlag('--apply');
+    const dryRun = hasFlag('--dry-run');
+    const archiveInbox = hasFlag('--archive-inbox');
+    const includeRemote = !hasFlag('--no-remote');
+    const paapiKeywords = getArg('--paapi-keywords', process.env.DAILY_PAAPI_KEYWORDS || '')
+      .split(',')
+      .map((k) => k.trim())
+      .filter(Boolean);
+
+    const report = await runDailyPublish({
+      config,
+      catalog,
+      date,
+      limit,
+      apply,
+      mode,
+      dryRun,
+      includeRemote,
+      archiveInbox,
+      paapiKeywords
+    });
+
+    console.log(`\n📅 Daily ${limit} publish run — ${report.date} (mode: ${report.mode})\n`);
+    for (const src of report.sourceReport || []) {
+      const detail = Array.isArray(src.detail) ? src.detail.filter((d) => typeof d === 'string') : [];
+      console.log(`  source ${src.source.padEnd(8)} → ${String(src.count).padStart(3)} candidate(s)${detail.length ? ` · ${detail.join(' | ')}` : ''}`);
+    }
+    console.log('');
+    console.log(`  ZonCompare shard:  ${report.zoncCompareShard || 'n/a'}`);
+    console.log(`  Daily index:       ${report.dailyIndex || 'n/a'}`);
+    console.log(`  Gumroad bundle:    ${report.bundleZip || 'n/a'}${report.bundleBytes ? ` (${report.bundleBytes} bytes)` : ''}`);
+    console.log(`  Published:         ${report.published}/${report.requested} products`);
+    console.log(`  Gumroad URL:       ${report.gumroadUrl || '(not uploaded)'}`);
+    if (report.gumroad?.skippedReason) console.log(`  Gumroad note:      ${report.gumroad.skippedReason}`);
+    if (report.gumroad?.file) console.log(`  Gumroad file:      ${report.gumroad.file.filename} → ${report.gumroad.file.fileUrl}`);
+    if (report.gumroad?.created?.length) {
+      console.log('  Gumroad products:');
+      for (const c of report.gumroad.created) console.log(`    - ${c.permalink} (${c.status}${c.id ? `, id: ${c.id}` : ''})`);
+    }
+    for (const w of report.warnings || []) console.log(`  ⚠ ${w}`);
+    console.log(`\n  Site page:         ${config.siteBaseUrl}/products/daily.html`);
+    console.log(`  Ledger:            ${path.relative(config.siteRoot, report.statePath || '')}\n`);
+    return;
+  }
+
+  if (cmd === 'daily-status') {
+    const status = getDailyStatus({ config, catalog });
+    console.log(JSON.stringify(status, null, 2));
+    return;
+  }
+
+  if (cmd === 'daily-reset') {
+    if (!hasFlag('--yes')) {
+      console.log('This clears the daily ledger so every ASIN can be published again.');
+      console.log('Re-run with: node src/cli.js daily-reset --yes');
+      return;
+    }
+    const file = statePathFor(config.siteRoot);
+    if (fs.existsSync(file)) fs.unlinkSync(file);
+    console.log(`Cleared daily publish ledger: ${path.relative(config.siteRoot, file)}`);
+    return;
+  }
+
   if (cmd === 'gumroad-links') {
     console.log(`\nReady-to-Paste Gumroad Redirect URLs & Receipt Copy (${config.gumroad.shopUrl || 'siraliraza.gumroad.com'})\n`);
     const plan = engine.buildGumroadUploadPlan();
@@ -331,7 +399,9 @@ async function main() {
     return;
   }
 
-  console.log('Usage: node src/cli.js <start|simulate-sale|run-queue|build-links|export-csv|gumroad-links|gumroad-verify-live|gumroad-sync|gumroad-update-receipts|gumroad-publish|gumroad-register-ping>');
+  console.log(
+    'Usage: node src/cli.js <start|simulate-sale|run-queue|build-links|export-csv|gumroad-links|gumroad-verify-live|gumroad-sync|gumroad-update-receipts|gumroad-publish|gumroad-register-ping|build-gumroad-catalogs|gumroad-create-catalogs|daily-publish|daily-status|daily-reset>'
+  );
 }
 
 main().catch((err) => {

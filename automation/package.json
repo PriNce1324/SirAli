@@ -1,7 +1,7 @@
 {
   "name": "zoncompare-gumroad-amazon-automation",
-  "version": "1.1.0",
-  "description": "Compliant Gumroad -> ZonCompare Amazon Affiliate automation & Gumroad API v2 uploader (tag: topreview0a3e-20)",
+  "version": "1.2.0",
+  "description": "Compliant Gumroad -> ZonCompare Amazon Affiliate automation, Gumroad API v2 uploader & daily 30-product publisher (tag: topreview0a3e-20)",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
@@ -20,6 +20,9 @@
     "gumroad-publish": "node src/cli.js gumroad-publish",
     "build-gumroad-kits": "node src/build-gumroad-kits.js",
     "build-gumroad-catalogs": "node src/cli.js build-gumroad-catalogs",
-    "gumroad-create-catalogs": "node src/cli.js gumroad-create-catalogs"
+    "gumroad-create-catalogs": "node src/cli.js gumroad-create-catalogs",
+    "daily-publish": "node src/cli.js daily-publish",
+    "daily-publish-apply": "node src/cli.js daily-publish --limit 30 --apply",
+    "daily-status": "node src/cli.js daily-status"
   }
 }
