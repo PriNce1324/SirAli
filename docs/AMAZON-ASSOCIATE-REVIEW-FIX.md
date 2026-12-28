@@ -204,6 +204,8 @@ Thank you,
 | `automation/src/build-gumroad-kits.js` + `automation/test/automation.test.js` | **Fix 2:** generator no longer writes affiliate links into deliverables and now hard-fails via `assertNoDirectAmazonAffiliateLinks`; new regression test scans `gumroad-products/` **and the built .zip bundles** and fails the build if one ever comes back (`17/17` tests pass) |
 | 5 Gumroad `.zip` bundles | **Fix 2:** rebuilt from the cleaned sources — the files buyers actually download no longer contain any `tag=` link |
 
+**Deployment check 2026-12-28:** the live site serves `/`, `/robots.txt` and `/disclosure`, but `/links/` and `/links/index.html` both return 404 — the page is in this repo but **not in the deployed build** (the live build also 404s `/products/index.html`, so it is not built from this repo). Deploy before pointing any social bio at `/links/`.
+
 Deploy with `npx wrangler deploy` (or push to `main` for the Pages workflow), then open
 `https://zoncompare.siraliraza008.workers.dev/links/` while logged out and confirm it renders and the Amazon buttons carry `?tag=topreview0a3e-20`.
 
