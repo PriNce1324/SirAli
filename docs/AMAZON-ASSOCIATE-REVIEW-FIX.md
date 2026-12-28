@@ -195,9 +195,9 @@ Thank you,
 | File | Change |
 |---|---|
 | `links/index.html` | **Optional, NOT deployed and no longer referenced.** A link-in-bio hub was built here (disclosure on top, tagged finds, "(paid link)" labels), but the live build is not produced from this repo, so `/links/` 404s. Sitemap entry and all footer links to it have been removed so nothing ships a dead link. If you ever deploy this repo, either deploy the page or leave it unreferenced. |
-| `sitemap.xml` | `/links/` added (priority 0.8) |
+| `sitemap.xml` | `/links/` entry added, then **reverted** (page is not deployed — advertising a 404 in the sitemap is worse than nothing) |
 | `404.html` | Was the only page with **no** disclosure and **no** trademark statement — both added, plus a tagged Amazon link |
-| 18 site pages | Footer "Explore" column now links to `/links/` so the hub is reachable from every page |
+| 18 site pages | Footer link to `/links/` added, then **reverted** so a future deploy cannot ship a dead link |
 | 58 files (108 spots) | **Fix 1:** every disclosure now reads exactly "As an Amazon Associate **I** earn from qualifying purchases." — site pages, JS renderers, e-mail templates and Gumroad deliverables |
 | 16 Gumroad deliverables (96 links) | **Fix 2:** all `amazon.com/dp/…?tag=` Special Links removed from the downloadable checklists; buyers now reach the ZonCompare product page, where the affiliate link legally lives |
 | `automation/src/build-gumroad-kits.js` + `automation/test/automation.test.js` | **Fix 2:** generator no longer writes affiliate links into deliverables and now hard-fails via `assertNoDirectAmazonAffiliateLinks`; new regression test scans `gumroad-products/` **and the built .zip bundles** and fails the build if one ever comes back (`17/17` tests pass) |
