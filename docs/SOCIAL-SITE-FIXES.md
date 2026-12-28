@@ -51,6 +51,8 @@ Do them in this order: **1 → 3 → 6 → 2 → 5 → 4**. Renames first (they 
 
 ## 2. TikTok — `tiktok.com/@amzfinds9`
 
+> **Full step-by-step pack: [`docs/TIKTOK-FIX.md`](./TIKTOK-FIX.md)** — rename, 80-char bio, Website field, 10 ready-to-shoot scripts, verification pass.
+
 **Blocking:** `amz` is a widely-read variant of the Amazon mark. And on a personal account TikTok only gives a clickable bio link at **1,000 followers**, so below that the profile physically cannot hold the affiliate link.
 
 **Steps**
