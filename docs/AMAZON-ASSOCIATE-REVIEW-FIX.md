@@ -24,7 +24,7 @@ The notice is not really about one broken link. Amazon is telling you that the p
 | YouTube `@productsforyou-g1l` | ⚠️ Reachable, channel name is **"Amazon Finds"**, only ~2 visible uploads, titles are raw Amazon product names |
 | Instagram / TikTok / Facebook / Pinterest | ⚠️ Blocked to automated checks (normal for these platforms), so they must be verified by you manually against the checklist in §4 |
 | Website listed in Associates Central | ❌ Not in the list you pasted — only 6 social URLs |
-| `/links/` link-in-bio hub | ⚠️ Built in this repo but **never deployed** — `/links/` 404s on the live site. Not required; bios point at the site root instead |
+| `/links/` link-in-bio hub | ✅ **Live as of 2026-12-28** — served by the owner's own build (not this repo's copy). Shows the exact disclosure, 8 considered picks, no prices/ratings. Two gaps: no direct tagged Amazon link on the hub itself, and no trademark line |
 
 ---
 
@@ -203,7 +203,7 @@ Thank you,
 | `automation/src/build-gumroad-kits.js` + `automation/test/automation.test.js` | **Fix 2:** generator no longer writes affiliate links into deliverables and now hard-fails via `assertNoDirectAmazonAffiliateLinks`; new regression test scans `gumroad-products/` **and the built .zip bundles** and fails the build if one ever comes back (`17/17` tests pass) |
 | 5 Gumroad `.zip` bundles | **Fix 2:** rebuilt from the cleaned sources — the files buyers actually download no longer contain any `tag=` link |
 
-**Deployment check 2026-12-28:** the live site serves `/`, `/robots.txt` and `/disclosure`, but `/links/` and `/links/index.html` both return 404 — the page is in this repo but **not in the deployed build** (the live build also 404s `/products/index.html`, so it is not built from this repo). Deploy before pointing any social bio at `/links/`.
+**Deployment check 2026-12-28 (later):** `/links/` now returns 200 — deployed from the owner's own build, which still differs from this repo (live 404s `/products/index.html` and serves `/posts/*`, neither of which matches this repo). Do not deploy this repo over the live site.
 
 Deploy with `npx wrangler deploy` (or push to `main` for the Pages workflow), then open
 `https://zoncompare.siraliraza008.workers.dev/` while logged out and confirm it renders and the Amazon buttons carry `?tag=topreview0a3e-20`.
