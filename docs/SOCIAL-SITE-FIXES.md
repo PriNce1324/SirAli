@@ -7,14 +7,14 @@ Associates tag: **`topreview0a3e-20`** · Reviewed: 2026-12-28
 
 Verdict up front:
 
-| # | Site | Verdict |
+| # | Site | Verdict | Status 2026-12-28 |
 |---|---|---|
-| 1 | instagram.com/amazo_nfinds9 | Rename + fix, keep |
-| 2 | tiktok.com/@amzfinds9 | Rename; keep only if a link field exists |
-| 3 | facebook.com/amz.product08 | Rename + fix, keep |
-| 4 | pinterest.com/topreviews0759 | **Remove from Associates** (not an accepted network) |
-| 5 | facebook.com/joymomokapro | Fix into a real finds page, or remove |
-| 6 | youtube.com/@productsforyou-g1l | Rename channel + rebuild descriptions, keep |
+| 1 | instagram.com/**buy_best9** (was `amazo_nfinds9`) | Rename done, verify profile | 🟡 renamed — profile checks pending |
+| 2 | tiktok.com/@amzfinds9 | **Removed from Associates** (no link field under 1,000 followers) | ✅ removed — keep tagged links off the profile |
+| 3 | facebook.com/**buy.best09** (was `amz.product08`) | Rename done, verify Page | 🟡 renamed — Page checks pending |
+| 4 | pinterest.com/topreviews0759 | **Remove from Associates** (not an accepted network) | 🔴 still to remove |
+| 5 | facebook.com/joymomokapro | Fix into a real finds page, or remove | 🟡 handle clean, content unverified |
+| 6 | youtube.com/@productsforyou-g1l | Rename channel ("Amazon Finds") + rebuild descriptions | 🔴 channel name still a trademark use |
 
 Do them in this order: **1 → 3 → 6 → 2 → 5 → 4**. Renames first (they change URLs), links second, then update Associates Central once at the end.
 
