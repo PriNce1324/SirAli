@@ -14,7 +14,7 @@ Verdict up front:
 | 3 | facebook.com/**buy.best09** (was `amz.product08`) | Rename done, verify Page | 🟡 renamed — Page checks pending |
 | 4 | pinterest.com/topreviews0759 | **Removed from Associates** (not an accepted network) | ✅ removed — no tagged links on pins |
 | 5 | facebook.com/joymomokapro | **Removed from Associates** — Page kept as an asset, no tagged links on it | ✅ removed |
-| 6 | youtube.com/@productsforyou-g1l | Handle is clean — **display name "Amazon Finds" must go**; descriptions need link + disclosure | 🔴 display name still a trademark use |
+| 6 | youtube.com/@productsforyou-g1l | Display name now **"Buy Best"** ✅ · 38 videos ✅ · About has the disclosure ✅ — but **no tagged Amazon link on the channel** and per-video descriptions unwritten | 🟡 half done |
 
 > **Current Associates site list (2026-12-28):** Instagram `buy_best9`, Facebook `buy.best09`, YouTube `@productsforyou-g1l`. TikTok, Pinterest and `joymomokapro` have been removed.
 
