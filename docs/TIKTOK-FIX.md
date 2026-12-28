@@ -46,7 +46,7 @@ https://www.amazon.com/dp/B09XS7JWHH?tag=topreview0a3e-20
 ```
 Use the product your pinned video is about, so the profile is coherent. Don't use `bit.ly`, `linktr.ee`, `beacons` or your own `/go/` redirect — obscuring the Amazon destination is a separate violation (Agreement 6(v)).
 
-> If you'd rather send people to your own page, `https://zoncompare.siraliraza008.workers.dev/links/` is allowed — but on TikTok the reviewer is checking *this profile* for an affiliate link, so the direct tagged link is the safer choice here.
+> If you'd rather send people to your own page, `https://zoncompare.siraliraza008.workers.dev/` is allowed — but on TikTok the reviewer is checking *this profile* for an affiliate link, so the direct tagged link is the safer choice here.
 
 ### A4. Disclosure has to appear in three places per video
 
@@ -82,7 +82,7 @@ Format for every one: **hook (0–2s) → 3 checks → CTA**. No Amazon screensh
 <hook line>
 
 #paidlink — As an Amazon Associate I earn from qualifying purchases.
-Full notes: zoncompare.siraliraza008.workers.dev/links/
+Full notes: zoncompare.siraliraza008.workers.dev
 ```
 
 **Universal on-screen sticker (first 2s):** `#paidlink`

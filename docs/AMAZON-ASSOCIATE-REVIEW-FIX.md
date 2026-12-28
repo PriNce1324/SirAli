@@ -84,13 +84,13 @@ As an Amazon Associate I earn from qualifying purchases. (paid links)
 ```
 **Link field / bio link — use your own domain, not a Linktree:**
 ```
-https://zoncompare.siraliraza008.workers.dev/links/
+https://zoncompare.siraliraza008.workers.dev/
 ```
 Why: a Linktree/Bitly page is an unlisted property. Amazon forbids Special Links on sites you did not register, and it forbids cloaking/shortening that hides the Amazon destination. `/links/` is on your own listed domain, carries the disclosure at the top, and every Amazon button is labelled *(paid link)*.
 
 **YouTube — for every video description (top, before "…more"):**
 ```
-FULL WRITTEN NOTES + all links: https://zoncompare.siraliraza008.workers.dev/links/
+FULL WRITTEN NOTES + all links: https://zoncompare.siraliraza008.workers.dev/
 Product on Amazon (paid link): https://www.amazon.com/dp/ASIN?tag=topreview0a3e-20
 As an Amazon Associate I earn from qualifying purchases.
 
@@ -107,11 +107,10 @@ Also say the disclosure **in the video audio** in the first 30 seconds (Amazon a
 
 ### Step 3 — Add the website to Associates Central
 
-**Still not done as of 2026-12-28 — do this first.** Add **both** (two entry points on the same owned domain):
+**Do this with the root URL only** — `/links/` is not deployed, so do not list it:
 
 ```
 https://zoncompare.siraliraza008.workers.dev/
-https://zoncompare.siraliraza008.workers.dev/links/
 ```
 
 A website has **no follower requirement** — it is judged on being public, recent (content within ~60 days) and original. Yours is public, is refreshed daily by the Daily 30 workflow, and each product page has rewritten commentary.
@@ -156,7 +155,7 @@ corrected them before your review:
    Amazon link (tag: topreview0a3e-20) plus the statement "As an Amazon Associate
    I earn from qualifying purchases" next to the link.
 4. Added my website, https://zoncompare.siraliraza008.workers.dev/, and its link
-   hub https://zoncompare.siraliraza008.workers.dev/links/ as associate sites.
+   hub https://zoncompare.siraliraza008.workers.dev/ as associate sites.
    Both are public, updated within the last week, and contain original buying
    commentary alongside the affiliate links.
 
@@ -195,7 +194,7 @@ Thank you,
 
 | File | Change |
 |---|---|
-| `links/index.html` | **New** public link-in-bio hub at `/links/`: disclosure at the top, 6 featured finds with `?tag=topreview0a3e-20` + `rel="sponsored nofollow noopener"` + "(paid link)" labels, all social profiles, trademark line, how-it-works section |
+| `links/index.html` | **Optional, NOT deployed and no longer referenced.** A link-in-bio hub was built here (disclosure on top, tagged finds, "(paid link)" labels), but the live build is not produced from this repo, so `/links/` 404s. Sitemap entry and all footer links to it have been removed so nothing ships a dead link. If you ever deploy this repo, either deploy the page or leave it unreferenced. |
 | `sitemap.xml` | `/links/` added (priority 0.8) |
 | `404.html` | Was the only page with **no** disclosure and **no** trademark statement — both added, plus a tagged Amazon link |
 | 18 site pages | Footer "Explore" column now links to `/links/` so the hub is reachable from every page |
@@ -207,5 +206,5 @@ Thank you,
 **Deployment check 2026-12-28:** the live site serves `/`, `/robots.txt` and `/disclosure`, but `/links/` and `/links/index.html` both return 404 — the page is in this repo but **not in the deployed build** (the live build also 404s `/products/index.html`, so it is not built from this repo). Deploy before pointing any social bio at `/links/`.
 
 Deploy with `npx wrangler deploy` (or push to `main` for the Pages workflow), then open
-`https://zoncompare.siraliraza008.workers.dev/links/` while logged out and confirm it renders and the Amazon buttons carry `?tag=topreview0a3e-20`.
+`https://zoncompare.siraliraza008.workers.dev/` while logged out and confirm it renders and the Amazon buttons carry `?tag=topreview0a3e-20`.
 

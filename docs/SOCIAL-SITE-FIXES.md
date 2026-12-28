@@ -83,7 +83,7 @@ Do them in this order: **1 → 3 → 6 → 2 → 5 → 4**. Renames first (they 
 1. Confirm you're an admin of a **Page** (Meta Business Suite → Pages). If this URL is a personal profile, create a Page instead and remove the profile from Associates.
 2. Page settings → **Edit Page details → Name**: `amz.product08` → `Everyday Edit Finds` (or your chosen brand).
 3. **Username**: `@amz.product08` → `@everydayeditfinds`.
-4. **Contact/Website field**: `https://zoncompare.siraliraza008.workers.dev/links/` (a Page has several link surfaces, so pointing here is fine — the Amazon link sits one click away and is labelled).
+4. **Contact/Website field**: `https://zoncompare.siraliraza008.workers.dev/` (a Page has several link surfaces, so pointing here is fine — the Amazon link sits one click away and is labelled).
 5. **Intro / About — paste:**
    ```
    Everyday finds for home, work and life. Buying notes and comparisons on every post.
@@ -114,7 +114,7 @@ Do them in this order: **1 → 3 → 6 → 2 → 5 → 4**. Renames first (they 
 
 **A. Keep it (only if it already has 500+ followers and 10+ recent posts)**
 1. Rename the display name to make the shopping angle explicit: `Joy Momo — Home & Family Finds`.
-2. Website field: `https://zoncompare.siraliraza008.workers.dev/links/`
+2. Website field: `https://zoncompare.siraliraza008.workers.dev/`
 3. About line: `As an Amazon Associate I earn from qualifying purchases — links in our posts are paid links.`
 4. Post 10 home/kitchen/kids finds in the next 7 days, each with the tagged link + disclosure above it.
 5. Drop the `joymomokapro`-style name only if it implies no brand you don't own — otherwise keep the name, it has no Amazon mark.
@@ -131,7 +131,7 @@ Do them in this order: **1 → 3 → 6 → 2 → 5 → 4**. Renames first (they 
 1. YouTube Studio → **Customization → Branding → Basic info**: Name `Amazon Finds` → `Everyday Edit Finds`.
 2. **Handle**: `@productsforyou-g1l` → `@everydayeditfinds` (handles can only be changed twice per 14 days — check availability first).
 3. **Customization → Basic info → Links**: add
-   - `Everyday Edit — all links` → `https://zoncompare.siraliraza008.workers.dev/links/`
+   - `Everyday Edit — all links` → `https://zoncompare.siraliraza008.workers.dev/`
    - `Shop the finds on Amazon (paid link)` → `https://www.amazon.com/s?k=home+office+essentials&tag=topreview0a3e-20`
    These render in the About panel and header, so the profile itself carries the affiliate link.
 4. **Customization → Basic info → Description — paste:**
@@ -141,11 +141,11 @@ Do them in this order: **1 → 3 → 6 → 2 → 5 → 4**. Renames first (they 
    As an Amazon Associate I earn from qualifying purchases. Product links in the
    descriptions are paid affiliate links (tag topreview0a3e-20).
 
-   Written notes and every link: https://zoncompare.siraliraza008.workers.dev/links/
+   Written notes and every link: https://zoncompare.siraliraza008.workers.dev/
    ```
 5. **Every video description — paste at the very top (above "…more"):**
    ```
-   ALL LINKS + WRITTEN NOTES: https://zoncompare.siraliraza008.workers.dev/links/
+   ALL LINKS + WRITTEN NOTES: https://zoncompare.siraliraza008.workers.dev/
    Product on Amazon (paid link): https://www.amazon.com/dp/B09XS7JWHH?tag=topreview0a3e-20
    As an Amazon Associate I earn from qualifying purchases.
 

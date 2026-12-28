@@ -17,7 +17,7 @@ videos. Non-compliance risks a permanent rejection, so accuracy beats speed.
 HARD FACTS (do not change these)
 - Associates tag: topreview0a3e-20
 - Owner's website (their own listed associate site): https://zoncompare.siraliraza008.workers.dev
-- Link hub (public, carries the disclosure): https://zoncompare.siraliraza008.workers.dev/links/
+- Link hub (public, carries the disclosure): https://zoncompare.siraliraza008.workers.dev/
 - Required disclosure sentence, verbatim: As an Amazon Associate I earn from qualifying purchases.
 - Trademark line, verbatim: Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.
 - Channel display name must stay "Buy Best" (it is already compliant; do not reintroduce
@@ -87,7 +87,7 @@ STEP 4 — REBUILD EVERY DESCRIPTION
 Use this exact structure, keeping the first three lines link-first:
 ---
 <Product on Amazon — paid link>: https://www.amazon.com/dp/<ASIN>?tag=topreview0a3e-20
-All written notes + every link: https://zoncompare.siraliraza008.workers.dev/links/
+All written notes + every link: https://zoncompare.siraliraza008.workers.dev/
 As an Amazon Associate I earn from qualifying purchases.
 
 <2–4 sentences of original commentary: what this product is good for, the two
@@ -124,20 +124,20 @@ STEP 7 — PINNED COMMENT (manual step, list it for the owner)
 For each video, provide the exact comment text to pin:
 "Links are affiliate links. As an Amazon Associate I earn from qualifying purchases.
 Product: https://www.amazon.com/dp/<ASIN>?tag=topreview0a3e-20
-All notes: https://zoncompare.siraliraza008.workers.dev/links/"
+All notes: https://zoncompare.siraliraza008.workers.dev/"
 Because the API cannot pin comments, output them as a copy-paste list ordered by publish
 date, newest first, and mark each one as TODO-PIN.
 
 STEP 8 — CHANNEL LEVEL
 - Customization → Basic info → Links: add exactly two rows:
-    "Everyday finds — all guides" → https://zoncompare.siraliraza008.workers.dev/links/
+    "Everyday finds — all guides" → https://zoncompare.siraliraza008.workers.dev/
     "Check it on Amazon (paid link)" → https://www.amazon.com/dp/B09XS7JWHH?tag=topreview0a3e-20
   Remove the current self-referential link to youtube.com/@productsforyou-g1l.
 - Channel description (replace current):
   "Everyday finds for home, work & life. Buying checks, comparisons and honest notes — no hype.
 
   Check the finds on Amazon (paid link): https://www.amazon.com/dp/B09XS7JWHH?tag=topreview0a3e-20
-  All written notes and links: https://zoncompare.siraliraza008.workers.dev/links/
+  All written notes and links: https://zoncompare.siraliraza008.workers.dev/
 
   As an Amazon Associate I earn from qualifying purchases.
   Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates."
