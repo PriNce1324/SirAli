@@ -12,7 +12,7 @@ Verdict up front:
 | 1 | instagram.com/**buy_best9** (was `amazo_nfinds9`) | Rename done, verify profile | 🟡 renamed — profile checks pending |
 | 2 | tiktok.com/@amzfinds9 | **Removed from Associates** (no link field under 1,000 followers) | ✅ removed — keep tagged links off the profile |
 | 3 | facebook.com/**buy.best09** (was `amz.product08`) | Rename done, verify Page | 🟡 renamed — Page checks pending |
-| 4 | pinterest.com/alirazashams (re-added) | **Must be removed again** — Pinterest is not an accepted network, and the business-hub URL `?actingBusinessId=` sits behind a login | 🔴 re-added in error |
+| 4 | pinterest.com/alirazashams (re-added) | Not in Amazon's six-network review list; the earlier `?actingBusinessId=` URL also sat behind a login | 🔴 should be removed |
 | 5 | facebook.com/joymomokapro | **Removed from Associates** — Page kept as an asset, no tagged links on it | ✅ removed |
 | 6 | youtube.com/@productsforyou-g1l | Display name now **"Buy Best"** ✅ · 38 videos ✅ · About has the disclosure ✅ — but **no tagged Amazon link on the channel** and per-video descriptions unwritten | 🟡 half done |
 
@@ -96,7 +96,7 @@ Do them in this order: **1 → 3 → 6 → 2 → 5 → 4**. Renames first (they 
 
 ## 4. Pinterest — `pinterest.com/topreviews0759`
 
-**Blocking:** Pinterest is **not one of the accepted networks** (Facebook, Instagram, X, YouTube, TikTok, Twitch), so it cannot be an associate site no matter how clean the handle is.
+**Blocking:** Amazon's *binding* Program Policies do not mention Pinterest (or any network list) — the restriction comes from the Associates Central help page used during application review, which states: "We currently only accept the following social networks: Facebook (including open group pages and fan pages, but excluding personal pages), Instagram, Twitter, YouTube, Tik Tok and Twitch.tv" (`affiliate-program.amazon.com/help/node/topic/G8TW5AE9XL2VX9VM`). Pinterest is absent from that list, so it is very likely to be treated as a non-qualifying site. Note a conflicting Amazon statement elsewhere ("All social media networks are allowed as long as they function in compliance with the Operating Agreement and Program Policies"). Because approval adds nothing and a rejection cannot be reassessed, treat it as a risk not worth taking.
 
 **Steps**
 1. **Associates Central → Account Settings → Manage Your Sites → remove this URL.** Keeping it listed is a guaranteed fail point.
