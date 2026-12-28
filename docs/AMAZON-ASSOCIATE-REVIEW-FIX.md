@@ -201,7 +201,8 @@ Thank you,
 | 18 site pages | Footer "Explore" column now links to `/links/` so the hub is reachable from every page |
 | 58 files (108 spots) | **Fix 1:** every disclosure now reads exactly "As an Amazon Associate **I** earn from qualifying purchases." — site pages, JS renderers, e-mail templates and Gumroad deliverables |
 | 16 Gumroad deliverables (96 links) | **Fix 2:** all `amazon.com/dp/…?tag=` Special Links removed from the downloadable checklists; buyers now reach the ZonCompare product page, where the affiliate link legally lives |
-| `automation/src/build-gumroad-kits.js` + `automation/test/automation.test.js` | **Fix 2:** generator no longer writes affiliate links into deliverables and now hard-fails via `assertNoDirectAmazonAffiliateLinks`; new regression test scans `gumroad-products/` and fails the build if one ever comes back (`17/17` tests pass) |
+| `automation/src/build-gumroad-kits.js` + `automation/test/automation.test.js` | **Fix 2:** generator no longer writes affiliate links into deliverables and now hard-fails via `assertNoDirectAmazonAffiliateLinks`; new regression test scans `gumroad-products/` **and the built .zip bundles** and fails the build if one ever comes back (`17/17` tests pass) |
+| 5 Gumroad `.zip` bundles | **Fix 2:** rebuilt from the cleaned sources — the files buyers actually download no longer contain any `tag=` link |
 
 Deploy with `npx wrangler deploy` (or push to `main` for the Pages workflow), then open
 `https://zoncompare.siraliraza008.workers.dev/links/` while logged out and confirm it renders and the Amazon buttons carry `?tag=topreview0a3e-20`.

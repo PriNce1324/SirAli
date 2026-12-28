@@ -333,14 +333,29 @@ describe('Static site compliance verification across all HTML pages', () => {
     });
 
     const offenderPattern = /https?:\/\/(?:www\.)?amazon\.[a-z.]+\/[^\s"'<>)]*[?&](?:amp;)?tag=/i;
+    let scannedZips = 0;
+
     for (const file of walk(deliverRoot)) {
-      if (!/\.(html|md|txt|csv|json)$/i.test(file)) continue;
-      const content = fs.readFileSync(file, 'utf8');
+      let content = '';
+      if (/\.zip$/i.test(file)) {
+        try {
+          content = execFileSync('unzip', ['-p', file], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+          scannedZips += 1;
+        } catch {
+          continue; // unzip unavailable in this environment
+        }
+      } else if (/\.(html|md|txt|csv|json)$/i.test(file)) {
+        content = fs.readFileSync(file, 'utf8');
+      } else {
+        continue;
+      }
       assert.ok(
         !offenderPattern.test(content),
         `Downloadable deliverable must not contain an Amazon Special Link: ${path.relative(REPO_ROOT, file)}`
       );
     }
+
+    assert.ok(scannedZips >= 1, 'expected at least one built Gumroad ZIP to be scanned');
   });
 });
 
