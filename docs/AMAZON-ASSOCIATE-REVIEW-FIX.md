@@ -24,7 +24,7 @@ The notice is not really about one broken link. Amazon is telling you that the p
 | YouTube `@productsforyou-g1l` | ⚠️ Reachable, channel name is **"Amazon Finds"**, only ~2 visible uploads, titles are raw Amazon product names |
 | Instagram / TikTok / Facebook / Pinterest | ⚠️ Blocked to automated checks (normal for these platforms), so they must be verified by you manually against the checklist in §4 |
 | Website listed in Associates Central | ❌ Not in the list you pasted — only 6 social URLs |
-| `/links/` link-in-bio hub | ❌ Did not exist — **added in this commit** |
+| `/links/` link-in-bio hub | ⚠️ Built in this repo but **never deployed** — `/links/` 404s on the live site. Not required; bios point at the site root instead |
 
 ---
 
@@ -86,7 +86,7 @@ As an Amazon Associate I earn from qualifying purchases. (paid links)
 ```
 https://zoncompare.siraliraza008.workers.dev/
 ```
-Why: a Linktree/Bitly page is an unlisted property. Amazon forbids Special Links on sites you did not register, and it forbids cloaking/shortening that hides the Amazon destination. `/links/` is on your own listed domain, carries the disclosure at the top, and every Amazon button is labelled *(paid link)*.
+Why not a Linktree/Bitly page: it is an unlisted property, and shorteners that hide the Amazon destination are a separate violation. Use either a direct tagged product link (Instagram/TikTok, one slot) or your own site root (Facebook Page / YouTube Links row), where the tagged links already live under the disclosure.
 
 **YouTube — for every video description (top, before "…more"):**
 ```
@@ -99,9 +99,9 @@ Who it suits / who should skip it: ...
 ```
 Also say the disclosure **in the video audio** in the first 30 seconds (Amazon and the FTC both require it in the medium of the recommendation) and pin a comment with the same two lines.
 
-**Facebook Page:** Settings → Page setup → Website (use the `/links/` URL) + add the disclosure sentence as the first line of the Page's "Our Story"/About, and in every post that carries a link.
+**Facebook Page:** Settings → Page setup → Website → `https://zoncompare.siraliraza008.workers.dev/` + the disclosure sentence as the first line of the Page's "Our Story"/About, and above the link in every post.
 
-**Instagram:** bio link → `/links/`; first line of every caption that references a product: `#paidlink — As an Amazon Associate I earn from qualifying purchases.`
+**Instagram:** bio link → a direct tagged product link (`https://www.amazon.com/dp/<ASIN>?tag=topreview0a3e-20`); first line of every caption that references a product: `#paidlink — As an Amazon Associate I earn from qualifying purchases.`
 
 **Pinterest:** remove from Associates Central. Re-point any pin that currently goes straight to `amazon.com/...?tag=` to the matching ZonCompare product page instead.
 
@@ -132,7 +132,7 @@ For each social you keep: ≥ ~10 posts, ~500+ organic followers, posts **and** 
 
 | Day | Action |
 |---|---|
-| 1 | Deploy the `/links/` page (this commit) → `npx wrangler deploy`. Confirm it loads at `/links/` and shows the disclosure at the top. |
+| 1 | Do **not** run `npx wrangler deploy` from this repo — the live build is newer (it has `/posts/` and `/products/<asin>`), so deploying this copy would overwrite it. Instead set each bio/website field to the live root URL and a tagged product link. |
 | 1 | Rename IG, TikTok, FB, YouTube handles/names as in Step 1. Update bios with the tagged link + disclosure. |
 | 2 | Add `/` and `/links/` to Associates Central → Manage Your Sites. Remove Pinterest. Decide on `joymomokapro`. |
 | 2–3 | YouTube: add tagged link + disclosure + commentary to **every** existing video description; pin comments; record the spoken disclosure. |
