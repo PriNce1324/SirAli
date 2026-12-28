@@ -12,11 +12,12 @@ Verdict up front:
 | 1 | instagram.com/**buy_best9** (was `amazo_nfinds9`) | Rename done, verify profile | 🟡 renamed — profile checks pending |
 | 2 | tiktok.com/@amzfinds9 | **Removed from Associates** (no link field under 1,000 followers) | ✅ removed — keep tagged links off the profile |
 | 3 | facebook.com/**buy.best09** (was `amz.product08`) | Rename done, verify Page | 🟡 renamed — Page checks pending |
-| 4 | pinterest.com/topreviews0759 | **Removed from Associates** (not an accepted network) | ✅ removed — no tagged links on pins |
+| 4 | pinterest.com/alirazashams (re-added) | **Must be removed again** — Pinterest is not an accepted network, and the business-hub URL `?actingBusinessId=` sits behind a login | 🔴 re-added in error |
 | 5 | facebook.com/joymomokapro | **Removed from Associates** — Page kept as an asset, no tagged links on it | ✅ removed |
 | 6 | youtube.com/@productsforyou-g1l | Display name now **"Buy Best"** ✅ · 38 videos ✅ · About has the disclosure ✅ — but **no tagged Amazon link on the channel** and per-video descriptions unwritten | 🟡 half done |
 
-> **Current Associates site list (2026-12-28):** Instagram `buy_best9`, Facebook `buy.best09`, YouTube `@productsforyou-g1l`. TikTok, Pinterest and `joymomokapro` have been removed.
+> **Current Associates site list (2026-12-28):** Instagram `buy_best9`, Facebook `buy.best09`, YouTube `@productsforyou-g1l`, Pinterest `alirazashams` (added in error — remove).
+> **Missing and highest priority:** the website `https://zoncompare.siraliraza008.workers.dev/` is still not listed.
 
 Do them in this order: **1 → 3 → 6 → 2 → 5 → 4**. Renames first (they change URLs), links second, then update Associates Central once at the end.
 

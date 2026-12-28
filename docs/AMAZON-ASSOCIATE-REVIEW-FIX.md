@@ -107,7 +107,7 @@ Also say the disclosure **in the video audio** in the first 30 seconds (Amazon a
 
 ### Step 3 — Add the website to Associates Central
 
-Add **both** (they are two entry points on the same owned domain):
+**Still not done as of 2026-12-28 — do this first.** Add **both** (two entry points on the same owned domain):
 
 ```
 https://zoncompare.siraliraza008.workers.dev/
