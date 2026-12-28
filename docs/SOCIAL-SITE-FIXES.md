@@ -12,9 +12,11 @@ Verdict up front:
 | 1 | instagram.com/**buy_best9** (was `amazo_nfinds9`) | Rename done, verify profile | 🟡 renamed — profile checks pending |
 | 2 | tiktok.com/@amzfinds9 | **Removed from Associates** (no link field under 1,000 followers) | ✅ removed — keep tagged links off the profile |
 | 3 | facebook.com/**buy.best09** (was `amz.product08`) | Rename done, verify Page | 🟡 renamed — Page checks pending |
-| 4 | pinterest.com/topreviews0759 | **Remove from Associates** (not an accepted network) | 🔴 still to remove |
-| 5 | facebook.com/joymomokapro | Fix into a real finds page, or remove | 🟡 handle clean, content unverified |
-| 6 | youtube.com/@productsforyou-g1l | Rename channel ("Amazon Finds") + rebuild descriptions | 🔴 channel name still a trademark use |
+| 4 | pinterest.com/topreviews0759 | **Removed from Associates** (not an accepted network) | ✅ removed — no tagged links on pins |
+| 5 | facebook.com/joymomokapro | **Removed from Associates** — Page kept as an asset, no tagged links on it | ✅ removed |
+| 6 | youtube.com/@productsforyou-g1l | Handle is clean — **display name "Amazon Finds" must go**; descriptions need link + disclosure | 🔴 display name still a trademark use |
+
+> **Current Associates site list (2026-12-28):** Instagram `buy_best9`, Facebook `buy.best09`, YouTube `@productsforyou-g1l`. TikTok, Pinterest and `joymomokapro` have been removed.
 
 Do them in this order: **1 → 3 → 6 → 2 → 5 → 4**. Renames first (they change URLs), links second, then update Associates Central once at the end.
 
