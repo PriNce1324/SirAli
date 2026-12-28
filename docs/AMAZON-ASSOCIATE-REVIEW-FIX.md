@@ -134,7 +134,7 @@ For each social you keep: ≥ ~10 posts, ~500+ organic followers, posts **and** 
 |---|---|
 | 1 | Do **not** run `npx wrangler deploy` from this repo — the live build is newer (it has `/posts/` and `/products/<asin>`), so deploying this copy would overwrite it. Instead set each bio/website field to the live root URL and a tagged product link. |
 | 1 | Rename IG, TikTok, FB, YouTube handles/names as in Step 1. Update bios with the tagged link + disclosure. |
-| 2 | Add `/` and `/links/` to Associates Central → Manage Your Sites. Remove Pinterest. Decide on `joymomokapro`. |
+| 2 | Add the site root `/` to Associates Central → Manage Your Sites. Keep Pinterest off the list. |
 | 2–3 | YouTube: add tagged link + disclosure + commentary to **every** existing video description; pin comments; record the spoken disclosure. |
 | 3–5 | Publish to 10+ posts per kept profile, each with the disclosure line and a link to a ZonCompare page (not a raw Amazon link in the caption body where the platform hides links). |
 | 5 | Add 2–3 sentences of original opinion to each of the 20 flagship product pages (not the auto-generated 408). |
