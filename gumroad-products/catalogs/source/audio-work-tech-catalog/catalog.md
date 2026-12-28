@@ -67,4 +67,4 @@ Browse online with live Amazon price lookup: https://zoncompare.siraliraza008.wo
 - **Check today's exact live Amazon price & affiliate link:** https://zoncompare.siraliraza008.workers.dev/products/index.html#B0CBJ46QZX
 
 ---
-As an Amazon Associate we earn from qualifying purchases. Purchases, prices, delivery, and returns are handled by Amazon or the seller.
+As an Amazon Associate I earn from qualifying purchases. Purchases, prices, delivery, and returns are handled by Amazon or the seller.

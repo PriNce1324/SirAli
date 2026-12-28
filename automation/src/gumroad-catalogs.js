@@ -57,7 +57,7 @@ export function buildCatalogDefinitions(config, catalog) {
       priceCents: 200,
       customizablePrice: true,
       suggestedPriceCents: 200,
-      gumroadDescription: `<p>Get our complete 2026 ZonCompare Buyer Directory covering <strong>20 verified Amazon finds</strong> across Audio, Work &amp; Tech, Home &amp; Kitchen, Beauty, Tools, Outdoor, Games, and Fitness.</p><p>Every item includes buying checks, exact Amazon ASIN, and a direct 1-click deep link to check today's live Amazon price &amp; availability on ZonCompare (<a href="${siteBase}/products/index.html">${siteBase}/products/index.html</a>). <em>As an Amazon Associate we earn from qualifying purchases — you pay no extra fee.</em></p>`,
+      gumroadDescription: `<p>Get our complete 2026 ZonCompare Buyer Directory covering <strong>20 verified Amazon finds</strong> across Audio, Work &amp; Tech, Home &amp; Kitchen, Beauty, Tools, Outdoor, Games, and Fitness.</p><p>Every item includes buying checks, exact Amazon ASIN, and a direct 1-click deep link to check today's live Amazon price &amp; availability on ZonCompare (<a href="${siteBase}/products/index.html">${siteBase}/products/index.html</a>). <em>As an Amazon Associate I earn from qualifying purchases — you pay no extra fee.</em></p>`,
       customSummary: '20 verified Amazon finds with buying checks and 1-click live Amazon price lookup links.',
       tags: ['amazon-finds', 'buying-guide', 'gear-checklist', 'zoncompare'],
       products: allProducts
@@ -69,7 +69,7 @@ export function buildCatalogDefinitions(config, catalog) {
       priceCents: 100,
       customizablePrice: true,
       suggestedPriceCents: 200,
-      gumroadDescription: `<p>Companion buying directory for headphones, speakers, laptops, mice, smart speakers, and Wi-Fi 7 mesh systems (9 verified Amazon listings with ASINs, buying notes, and direct live-price lookup on ZonCompare). <em>As an Amazon Associate we earn from qualifying purchases.</em></p>`,
+      gumroadDescription: `<p>Companion buying directory for headphones, speakers, laptops, mice, smart speakers, and Wi-Fi 7 mesh systems (9 verified Amazon listings with ASINs, buying notes, and direct live-price lookup on ZonCompare). <em>As an Amazon Associate I earn from qualifying purchases.</em></p>`,
       customSummary: '9 verified audio, laptop, mouse & Wi-Fi finds with live Amazon price lookup links.',
       tags: ['headphones', 'laptop', 'home-office', 'gear-checklist'],
       products: byCat(['audio-electronics', 'work-tech'])
@@ -81,7 +81,7 @@ export function buildCatalogDefinitions(config, catalog) {
       priceCents: 100,
       customizablePrice: true,
       suggestedPriceCents: 200,
-      gumroadDescription: `<p>${byCat(['home-kitchen', 'beauty-care', 'tools-diy', 'outdoor-living', 'games-play']).length} verified everyday home, kitchen, personal care, DIY tools, outdoor, and family game finds with exact buying checks and 1-click live Amazon price lookup via ZonCompare. <em>As an Amazon Associate we earn from qualifying purchases.</em></p>`,
+      gumroadDescription: `<p>${byCat(['home-kitchen', 'beauty-care', 'tools-diy', 'outdoor-living', 'games-play']).length} verified everyday home, kitchen, personal care, DIY tools, outdoor, and family game finds with exact buying checks and 1-click live Amazon price lookup via ZonCompare. <em>As an Amazon Associate I earn from qualifying purchases.</em></p>`,
       customSummary: 'Everyday home, kitchen, care, DIY, outdoor & game finds with live Amazon lookup.',
       tags: ['home-essentials', 'kitchen', 'diy-tools', 'buying-guide'],
       products: byCat(['home-kitchen', 'beauty-care', 'tools-diy', 'outdoor-living', 'games-play'])
@@ -93,7 +93,7 @@ export function buildCatalogDefinitions(config, catalog) {
       priceCents: 100,
       customizablePrice: true,
       suggestedPriceCents: 200,
-      gumroadDescription: `<p>6 verified home fitness finds (resistance bands, dumbbells, adjustable bench, weighted vest, and wearable weights) with safety checks and 1-click live Amazon price lookup on ZonCompare. <em>As an Amazon Associate we earn from qualifying purchases.</em></p>`,
+      gumroadDescription: `<p>6 verified home fitness finds (resistance bands, dumbbells, adjustable bench, weighted vest, and wearable weights) with safety checks and 1-click live Amazon price lookup on ZonCompare. <em>As an Amazon Associate I earn from qualifying purchases.</em></p>`,
       customSummary: '6 home fitness & wellness finds with safety checks and live Amazon price lookup.',
       tags: ['home-fitness', 'workout-gear', 'wellness', 'buying-guide'],
       products: byCat(['fitness-wellness'])
@@ -158,7 +158,7 @@ function renderCatalogHtml({ def, siteBaseUrl, disclosureLine }) {
   </div>
 
   <footer>
-    <p><strong>ZonCompare — The Everyday Edit</strong> · As an Amazon Associate we earn from qualifying purchases (tag: <code>topreview0a3e-20</code>).</p>
+    <p><strong>ZonCompare — The Everyday Edit</strong> · As an Amazon Associate I earn from qualifying purchases (tag: <code>topreview0a3e-20</code>).</p>
     <p>Browse all 20 products online: <a href="${escapeHtml(siteBaseUrl)}/products/index.html">${escapeHtml(siteBaseUrl)}/products/index.html</a></p>
   </footer>
 </body>

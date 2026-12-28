@@ -10,7 +10,7 @@ Every ZIP in this folder is a complete, self-contained digital bonus checklist r
 - **Upload File:** `gumroad-products/mapleads-prospecting-desk-checklist.zip` (4984 bytes)
 - **Buyer Redirect URL:** `https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=mapleads-prospecting-desk&product=mapleadspro&src=gumroad`
 - **Custom Receipt Text (≤500 chars):**
-  > Thanks for downloading MapLeads Pro! See our optional Prospecting & Desk Gear Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=mapleads-prospecting-desk&product=mapleadspro&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)
+  > Thanks for downloading MapLeads Pro! See our optional Prospecting & Desk Gear Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=mapleads-prospecting-desk&product=mapleadspro&src=gumroad (As an Amazon Associate I earn from qualifying purchases.)
 - **Custom Summary (≤128 chars):**
   > Includes optional companion gear checklist from ZonCompare (tag: topreview0a3e-20).
 
@@ -19,7 +19,7 @@ Every ZIP in this folder is a complete, self-contained digital bonus checklist r
 - **Upload File:** `gumroad-products/kids-learning-family-checklist.zip` (4793 bytes)
 - **Buyer Redirect URL:** `https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=kids-learning-family&product=100-kids-worksheets&src=gumroad`
 - **Custom Receipt Text (≤500 chars):**
-  > Thanks for downloading our 100 Printable Kids Worksheets! See our optional Kids Learning & Family Gear Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=kids-learning-family&product=100-kids-worksheets&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)
+  > Thanks for downloading our 100 Printable Kids Worksheets! See our optional Kids Learning & Family Gear Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=kids-learning-family&product=100-kids-worksheets&src=gumroad (As an Amazon Associate I earn from qualifying purchases.)
 - **Custom Summary (≤128 chars):**
   > Includes optional companion gear checklist from ZonCompare (tag: topreview0a3e-20).
 
@@ -28,7 +28,7 @@ Every ZIP in this folder is a complete, self-contained digital bonus checklist r
 - **Upload File:** `gumroad-products/faceless-youtube-creator-checklist.zip` (4971 bytes)
 - **Buyer Redirect URL:** `https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=faceless-youtube-creator&product=youtube-automation&src=gumroad`
 - **Custom Receipt Text (≤500 chars):**
-  > Thanks for your Faceless YouTube Playbook order! Pair it with our free Creator Gear Checklist on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=faceless-youtube-creator&product=youtube-automation&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)
+  > Thanks for your Faceless YouTube Playbook order! Pair it with our free Creator Gear Checklist on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=faceless-youtube-creator&product=youtube-automation&src=gumroad (As an Amazon Associate I earn from qualifying purchases.)
 - **Custom Summary (≤128 chars):**
   > Includes optional companion gear checklist from ZonCompare (tag: topreview0a3e-20).
 
@@ -37,7 +37,7 @@ Every ZIP in this folder is a complete, self-contained digital bonus checklist r
 - **Upload File:** `gumroad-products/ai-workflow-setup-checklist.zip` (4913 bytes)
 - **Buyer Redirect URL:** `https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=ai-workflow-setup&product=earnwithai&src=gumroad`
 - **Custom Receipt Text (≤500 chars):**
-  > Thanks for your AI Playbook order! See our AI & Remote Workflow Desk Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=ai-workflow-setup&product=earnwithai&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)
+  > Thanks for your AI Playbook order! See our AI & Remote Workflow Desk Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=ai-workflow-setup&product=earnwithai&src=gumroad (As an Amazon Associate I earn from qualifying purchases.)
 - **Custom Summary (≤128 chars):**
   > Includes optional companion gear checklist from ZonCompare (tag: topreview0a3e-20).
 

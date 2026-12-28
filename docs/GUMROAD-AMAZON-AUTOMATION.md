@@ -36,7 +36,7 @@ Gumroad Buyer Purchase
 ## ⚠️ Built-In Compliance Guardrails (Do Not Remove)
 
 1. **No Amazon affiliate links inside emails:** Amazon Associates Operating Agreement prohibits embedding Special Links (`amazon.com/...?tag=...`) directly in emails. Our `automation/src/affiliate.js` enforces `assertNoDirectAmazonAffiliateLinks()` on every generated email — buyers always click from your own compliant ZonCompare page first.
-2. **Conspicuous disclosure everywhere:** Every gear kit page and email carries *"As an Amazon Associate we earn from qualifying purchases. You pay no extra fee."*
+2. **Conspicuous disclosure everywhere:** Every gear kit page and email carries *"As an Amazon Associate I earn from qualifying purchases. You pay no extra fee."*
 3. **Honest editorial policy:** No stale prices, no invented ratings, no fake hands-on test claims — consistent with the existing ZonCompare site.
 4. **Clean link attributes:** Every Amazon link carries `rel="sponsored nofollow noopener"` and `tag=topreview0a3e-20`.
 5. **Automatic refund & unsubscribe protection:** Gumroad `refund` / `dispute` pings cancel queued follow-up emails immediately.
@@ -111,7 +111,7 @@ You don't even need a server running to start sending Gumroad buyers to Amazon f
        ```
      - **Custom Receipt Text:**
        ```
-       Thanks for downloading MapLeads Pro! See our optional Prospecting & Desk Gear Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=mapleads-prospecting-desk&product=mapleadspro&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)
+       Thanks for downloading MapLeads Pro! See our optional Prospecting & Desk Gear Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=mapleads-prospecting-desk&product=mapleadspro&src=gumroad (As an Amazon Associate I earn from qualifying purchases.)
        ```
 
    - **Kids Worksheets Pack — 100 Printable Pages** (`https://siraliraza.gumroad.com/l/100-kids-worksheets` · ID `xwkdsr`):
@@ -121,7 +121,7 @@ You don't even need a server running to start sending Gumroad buyers to Amazon f
        ```
      - **Custom Receipt Text:**
        ```
-       Thanks for downloading our 100 Printable Kids Worksheets! See our optional Kids Learning & Family Gear Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=kids-learning-family&product=100-kids-worksheets&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)
+       Thanks for downloading our 100 Printable Kids Worksheets! See our optional Kids Learning & Family Gear Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=kids-learning-family&product=100-kids-worksheets&src=gumroad (As an Amazon Associate I earn from qualifying purchases.)
        ```
 
    - **Faceless YouTube AI Cashflow Playbook** (`https://siraliraza.gumroad.com/l/youtube-automation` · ID `lcnbda`):
@@ -131,7 +131,7 @@ You don't even need a server running to start sending Gumroad buyers to Amazon f
        ```
      - **Custom Receipt Text:**
        ```
-       Thanks for your Faceless YouTube Playbook order! Pair it with our free Creator Gear Checklist on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=faceless-youtube-creator&product=youtube-automation&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)
+       Thanks for your Faceless YouTube Playbook order! Pair it with our free Creator Gear Checklist on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=faceless-youtube-creator&product=youtube-automation&src=gumroad (As an Amazon Associate I earn from qualifying purchases.)
        ```
 
    - **How to Earn Money with AI — 20 Websites Playbook** (`https://siraliraza.gumroad.com/l/earnwithai` · ID `fxkjdu`):
@@ -141,7 +141,7 @@ You don't even need a server running to start sending Gumroad buyers to Amazon f
        ```
      - **Custom Receipt Text:**
        ```
-       Thanks for your AI Playbook order! See our AI & Remote Workflow Desk Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=ai-workflow-setup&product=earnwithai&src=gumroad (As an Amazon Associate we earn from qualifying purchases.)
+       Thanks for your AI Playbook order! See our AI & Remote Workflow Desk Kit on ZonCompare: https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=ai-workflow-setup&product=earnwithai&src=gumroad (As an Amazon Associate I earn from qualifying purchases.)
        ```
 
    - **Any future / general Gumroad product** → set Post-Purchase Redirect URL to:

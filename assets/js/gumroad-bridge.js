@@ -404,11 +404,11 @@
       var kit = catalog.kits.find(function (k) { return k.slug === kitSlug; }) || catalog.kits[0];
 
       var redirectUrl = base + '/kits/thank-you.html?kit=' + encodeURIComponent(kitSlug) + '&product=' + encodeURIComponent(slug) + '&src=gumroad';
-      var receiptText = 'Thanks for purchasing ' + pName + '! Pair your download with our optional ' + kit.title + ' on ZonCompare: ' + redirectUrl + ' (As an Amazon Associate we earn from qualifying purchases; you pay no extra fee.)';
+      var receiptText = 'Thanks for purchasing ' + pName + '! Pair your download with our optional ' + kit.title + ' on ZonCompare: ' + redirectUrl + ' (As an Amazon Associate I earn from qualifying purchases; you pay no extra fee.)';
       if (receiptText.length > 500) {
         receiptText = receiptText.slice(0, 497) + '...';
       }
-      var calloutMd = '### Recommended Companion Gear\nUsing **' + pName + '** and want a practical gear checklist? Browse our independent *' + kit.title + '* at [ZonCompare](' + base + '/' + kit.pagePath + '). *As an Amazon Associate we earn from qualifying purchases — you pay no extra fee.*';
+      var calloutMd = '### Recommended Companion Gear\nUsing **' + pName + '** and want a practical gear checklist? Browse our independent *' + kit.title + '* at [ZonCompare](' + base + '/' + kit.pagePath + '). *As an Amazon Associate I earn from qualifying purchases — you pay no extra fee.*';
 
       if (outRedirect) outRedirect.textContent = redirectUrl;
       if (outReceipt) outReceipt.textContent = receiptText;

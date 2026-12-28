@@ -9,6 +9,6 @@ Inside this archive:
 - **How to Earn Money with AI — 20 Websites Playbook** → `ai-workflow-setup-checklist/checklist.html` (`https://zoncompare.siraliraza008.workers.dev/kits/thank-you.html?kit=ai-workflow-setup&product=earnwithai&src=gumroad`)
 
 ## Amazon Associates Transparency
-As an Amazon Associate we earn from qualifying purchases. Purchases, prices, delivery, and returns are handled by Amazon or the seller.
+As an Amazon Associate I earn from qualifying purchases. Purchases, prices, delivery, and returns are handled by Amazon or the seller.
 
 Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.

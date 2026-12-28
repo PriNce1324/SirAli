@@ -104,7 +104,7 @@ export function resolveKitForGumroadSale(sale, config, catalog) {
 
   const receiptTemplate =
     (matchedRule && matchedRule.receiptCta) ||
-    `Thanks for your purchase! Pair your guide with our optional ${kit.title} on ZonCompare: {{redirectUrl}} (As an Amazon Associate we earn from qualifying purchases.)`;
+    `Thanks for your purchase! Pair your guide with our optional ${kit.title} on ZonCompare: {{redirectUrl}} (As an Amazon Associate I earn from qualifying purchases.)`;
 
   let receiptText = receiptTemplate.replace(/\{\{redirectUrl\}\}/g, redirectUrl);
   if (receiptText.length > 500) {

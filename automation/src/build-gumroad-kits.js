@@ -3,7 +3,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { loadConfig } from './config.js';
 import { loadCatalog } from './kits.js';
-import { buildAmazonProductUrl, buildBuyerLandingUrl } from './affiliate.js';
+import { assertNoDirectAmazonAffiliateLinks, buildBuyerLandingUrl } from './affiliate.js';
 
 function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,8 +17,7 @@ function buildPrintableChecklistHtml({ title, subtitle, gumroadUrl, kit, product
       <p><strong>Why it pairs well:</strong> ${escapeHtml(p.whyPair)}</p>
       <p><strong>Check before ordering:</strong> ${escapeHtml(p.buyingNote)}</p>
       <div class="links">
-        <a href="${escapeHtml(p.catalogUrl)}">View on ZonCompare ↗</a>
-        <a href="${escapeHtml(buildAmazonProductUrl(p.asin, 'topreview0a3e-20', `gr_${kit.slug}`))}" rel="sponsored nofollow noopener">Check on Amazon (${escapeHtml(p.asin)}) ↗</a>
+        <a href="${escapeHtml(p.catalogUrl)}">View on ZonCompare ↗ (price checked on Amazon)</a>
       </div>
     </article>`).join('\n');
 
@@ -75,7 +74,7 @@ function buildPrintableChecklistHtml({ title, subtitle, gumroadUrl, kit, product
   </div>
 
   <footer>
-    <p><strong>ZonCompare — The Everyday Edit</strong> · As an Amazon Associate we earn from qualifying purchases. Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>
+    <p><strong>ZonCompare — The Everyday Edit</strong> · As an Amazon Associate I earn from qualifying purchases. Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</p>
     <p>Companion redirect link: <a href="${escapeHtml(redirectUrl)}">${escapeHtml(redirectUrl)}</a></p>
   </footer>
 </body>
@@ -100,8 +99,7 @@ function buildMarkdownChecklist({ title, subtitle, kit, products, staticPageUrl,
       `- **Category:** ${p.category}`,
       `- **Why it pairs well:** ${p.whyPair}`,
       `- **What to check before ordering:** ${p.buyingNote}`,
-      `- **ZonCompare details:** ${p.catalogUrl}`,
-      `- **Check on Amazon:** ${buildAmazonProductUrl(p.asin, 'topreview0a3e-20', `gr_${kit.slug}`)}`,
+      `- **ZonCompare details (live Amazon price link lives here):** ${p.catalogUrl}`,
       ''
     ].join('\n')),
     '---',
@@ -156,6 +154,12 @@ function main() {
       disclosureLine: catalog.disclosureLine
     });
 
+    // Amazon Associates Promotional Limitations: no Special Links (tag=) inside a
+    // downloadable product, ebook or PDF. Buyers are routed to ZonCompare instead,
+    // where the affiliate link is allowed to live.
+    assertNoDirectAmazonAffiliateLinks(html, 'Gumroad checklist (html)');
+    assertNoDirectAmazonAffiliateLinks(md, 'Gumroad checklist (markdown)');
+
     const htmlPath = path.join(stageDir, 'checklist.html');
     const mdPath = path.join(stageDir, 'checklist.md');
     fs.writeFileSync(htmlPath, html, 'utf8');
@@ -165,7 +169,7 @@ function main() {
     if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
     execFileSync('zip', ['-q', '-j', zipPath, htmlPath, mdPath]);
 
-    const receiptText = (rule.receiptCta || `Thanks for your order! Explore our optional ${kit.title} on ZonCompare: {{redirectUrl}} (As an Amazon Associate we earn from qualifying purchases.)`)
+    const receiptText = (rule.receiptCta || `Thanks for your order! Explore our optional ${kit.title} on ZonCompare: {{redirectUrl}} (As an Amazon Associate I earn from qualifying purchases.)`)
       .replace(/\{\{redirectUrl\}\}/g, redirectUrl)
       .slice(0, 500);
 

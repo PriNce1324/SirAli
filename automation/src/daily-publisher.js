@@ -161,7 +161,7 @@ ${cards}
   </div>
 
   <footer>
-    <p><strong>ZonCompare — The Everyday Edit</strong> · As an Amazon Associate we earn from qualifying purchases (tag: <code>topreview0a3e-20</code>).</p>
+    <p><strong>ZonCompare — The Everyday Edit</strong> · As an Amazon Associate I earn from qualifying purchases (tag: <code>topreview0a3e-20</code>).</p>
     <p>Browse every daily batch online: <a href="${escapeHtml(String(siteBaseUrl).replace(/\/+$/, ''))}/products/daily.html">${escapeHtml(String(siteBaseUrl).replace(/\/+$/, ''))}/products/daily.html</a></p>
   </footer>
 </body>
@@ -242,7 +242,7 @@ export function writeZonCompareBatch({ siteRoot, batch, products, siteBaseUrl })
     publishedAt: batch.publishedAt,
     siteUrl: batchSiteUrl(siteBaseUrl, batch.id),
     count: products.length,
-    disclosure: 'As an Amazon Associate we earn from qualifying purchases.',
+    disclosure: 'As an Amazon Associate I earn from qualifying purchases.',
     products
   };
   const shardPath = path.join(dailyDir, `${batch.date}.json`);
@@ -278,7 +278,7 @@ function gumroadReceiptText({ batch, siteBaseUrl, count }) {
   return (
     `Thanks for your ZonCompare Daily 30 (${batch.date}) order — ${count} hand-checked finds inside. ` +
     `Open the live list (with today's exact Amazon prices) at ${batchSiteUrl(siteBaseUrl, batch.id)}. ` +
-    `As an Amazon Associate we earn from qualifying purchases.`
+    `As an Amazon Associate I earn from qualifying purchases.`
   ).slice(0, 500);
 }
 
@@ -291,7 +291,7 @@ function gumroadDescription({ batch, products }) {
     `<p><strong>${escapeHtml(batch.title)}</strong> — ${products.length} hand-checked Amazon finds published ${escapeHtml(batch.date)} by ZonCompare (The Everyday Edit).</p>` +
     `<p>Includes an HTML + Markdown + CSV checklist. Every item links to its ZonCompare product card, where you can check today's exact price, seller and delivery on Amazon in one tap.</p>` +
     `<ul>${bullets}</ul>` +
-    `<p><em>As an Amazon Associate we earn from qualifying purchases — you never pay extra.</em></p>`
+    `<p><em>As an Amazon Associate I earn from qualifying purchases — you never pay extra.</em></p>`
   );
 }
 
@@ -373,7 +373,7 @@ export async function runDailyPublish({
     batch,
     products: selected,
     siteBaseUrl: config.siteBaseUrl,
-    disclosureLine: catalog.disclosureLine || 'As an Amazon Associate we earn from qualifying purchases.'
+    disclosureLine: catalog.disclosureLine || 'As an Amazon Associate I earn from qualifying purchases.'
   });
 
   const result = {
@@ -435,7 +435,7 @@ export async function runDailyPublish({
             `<p>Why it made the edit: ${escapeHtml(product.whyPair)}</p>` +
             `<p>Check before ordering: ${escapeHtml(product.buyingNote)}</p>` +
             `<p>Check today's exact price on Amazon via ZonCompare: <a href="${productSiteUrl(config.siteBaseUrl, product.asin)}">open product card</a>.</p>` +
-            `<p><em>As an Amazon Associate we earn from qualifying purchases.</em></p>`,
+            `<p><em>As an Amazon Associate I earn from qualifying purchases.</em></p>`,
           customPermalink: permalink,
           priceCents: 100,
           customizablePrice: true,

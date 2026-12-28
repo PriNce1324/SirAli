@@ -104,7 +104,7 @@ export class GumroadAmazonAutomation {
         const firstAsin = resolved.kit?.productAsins?.[0] || 'B09HM94VDS';
         const companionZip = filesByPrefix.find((f) => f.endsWith('.zip') && f.includes(resolved.kit.slug)) || '';
         const summary = `Includes optional companion gear checklist from ZonCompare (tag: ${this.config.amazonAssociateTag}).`.slice(0, 128);
-        const descriptionCallout = `<p><strong>Companion Gear Checklist:</strong> Pair your download with our independent <a href="${resolved.staticPageUrl}">${resolved.kit.title}</a> on ZonCompare. <em>As an Amazon Associate we earn from qualifying purchases — you pay no extra fee.</em></p>`;
+        const descriptionCallout = `<p><strong>Companion Gear Checklist:</strong> Pair your download with our independent <a href="${resolved.staticPageUrl}">${resolved.kit.title}</a> on ZonCompare. <em>As an Amazon Associate I earn from qualifying purchases — you pay no extra fee.</em></p>`;
 
         return {
           ruleId: rule.id,

@@ -292,7 +292,8 @@ describe('Static site compliance verification across all HTML pages', () => {
       'kits/faceless-youtube-creator.html',
       'kits/ai-workflow-setup.html',
       'kits/home-everyday-starter.html',
-      'kits/home-fitness-routine.html'
+      'kits/home-fitness-routine.html',
+      'links/index.html'
     ];
 
     for (const rel of htmlFiles) {
@@ -316,6 +317,29 @@ describe('Static site compliance verification across all HTML pages', () => {
     }
     for (const k of catalog.kits) {
       assert.ok(fs.existsSync(path.join(REPO_ROOT, k.pagePath)), `Kit ${k.slug} missing pagePath: ${k.pagePath}`);
+    }
+  });
+
+  it('keeps Amazon affiliate deep links out of every downloadable Gumroad deliverable', () => {
+    // Amazon Associates Promotional Limitations: Special Links may not appear in
+    // ebooks, PDFs or other downloaded material. Deliverables must route buyers
+    // to ZonCompare pages, where the tagged link lives.
+    const deliverRoot = path.join(REPO_ROOT, 'gumroad-products');
+    assert.ok(fs.existsSync(deliverRoot), 'gumroad-products directory missing');
+
+    const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      return entry.isDirectory() ? walk(full) : [full];
+    });
+
+    const offenderPattern = /https?:\/\/(?:www\.)?amazon\.[a-z.]+\/[^\s"'<>)]*[?&](?:amp;)?tag=/i;
+    for (const file of walk(deliverRoot)) {
+      if (!/\.(html|md|txt|csv|json)$/i.test(file)) continue;
+      const content = fs.readFileSync(file, 'utf8');
+      assert.ok(
+        !offenderPattern.test(content),
+        `Downloadable deliverable must not contain an Amazon Special Link: ${path.relative(REPO_ROOT, file)}`
+      );
     }
   });
 });
@@ -424,7 +448,7 @@ describe('Daily 30 publisher (ZonCompare + Gumroad)', () => {
 
     const report = await runDailyPublish({
       config,
-      catalog: { products: [], extraProducts: [], disclosureLine: 'As an Amazon Associate we earn from qualifying purchases.' },
+      catalog: { products: [], extraProducts: [], disclosureLine: 'As an Amazon Associate I earn from qualifying purchases.' },
       date: '2026-03-03',
       limit: 30,
       includeRemote: false,

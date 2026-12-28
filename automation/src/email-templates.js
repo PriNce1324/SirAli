@@ -134,7 +134,7 @@ export function renderBuyerEmail({
                 <a href="${escapeHtml(secondaryUrl)}" style="color:#22303f;font-weight:700;">${escapeHtml(secondaryLabel)}</a>
               </p>
               <div style="background:#fff8e8;border:1px solid #f3ddb0;border-left:4px solid #f5a623;border-radius:8px;padding:12px 14px;font-size:12.5px;color:#6b5416;">
-                <strong>Transparent disclosure:</strong> As an Amazon Associate we earn from qualifying purchases. You pay no extra fee, purchases and returns are handled by Amazon or the seller, and we never display stale live prices. <a href="${escapeHtml(disclosureUrl)}" style="color:#6b5416;">Affiliate disclosure</a>.
+                <strong>Transparent disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. You pay no extra fee, purchases and returns are handled by Amazon or the seller, and we never display stale live prices. <a href="${escapeHtml(disclosureUrl)}" style="color:#6b5416;">Affiliate disclosure</a>.
               </div>
             </td>
           </tr>
@@ -179,7 +179,7 @@ export function renderBuyerEmail({
     `${ctaLabel}: ${ctaUrl}`,
     `${secondaryLabel}: ${secondaryUrl}`,
     '',
-    `Disclosure: As an Amazon Associate we earn from qualifying purchases. You pay no extra fee; purchases and returns are handled by Amazon or the seller.`,
+    `Disclosure: As an Amazon Associate I earn from qualifying purchases. You pay no extra fee; purchases and returns are handled by Amazon or the seller.`,
     `Affiliate disclosure: ${disclosureUrl}`,
     '',
     `You received this because you purchased ${productName} on Gumroad.`,
